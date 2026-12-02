@@ -14,6 +14,9 @@ USE `vizo_saas`;
 -- Xóa các bảng cũ nếu tồn tại (xóa bảng con trước, bảng cha sau)
 DROP TABLE IF EXISTS `student_answers`;
 DROP TABLE IF EXISTS `exam_attempts`;
+DROP TABLE IF EXISTS `class_exams`;
+DROP TABLE IF EXISTS `class_members`;
+DROP TABLE IF EXISTS `classes`;
 DROP TABLE IF EXISTS `question_options`;
 DROP TABLE IF EXISTS `questions`;
 DROP TABLE IF EXISTS `exams`;
@@ -36,7 +39,6 @@ CREATE TABLE `users` (
 
 -- ---------------------------------------------------------------------
 -- 2. BẢNG EXAMS (Đề thi & cấu hình phòng thi)
--- Gợi ý: user_id (INT UNSIGNED NOT NULL) tham chiếu tới users(user_id) ON DELETE CASCADE
 -- ---------------------------------------------------------------------
 CREATE TABLE `exams` (
     `exam_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -52,12 +54,11 @@ CREATE TABLE `exams` (
 
 -- ---------------------------------------------------------------------
 -- 3. BẢNG QUESTIONS (Ngân hàng câu hỏi của đề thi)
--- Gợi ý: exam_id tham chiếu tới exams(exam_id) ON DELETE CASCADE
 -- ---------------------------------------------------------------------
 CREATE TABLE `questions` (
     `question_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `content` TEXT NOT NULL,
     `exam_id` INT UNSIGNED NOT NULL,
+
     `points` DECIMAL(5,2) DEFAULT 1.00,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`exam_id`) REFERENCES `exams`(`exam_id`) ON DELETE CASCADE
@@ -65,7 +66,6 @@ CREATE TABLE `questions` (
 
 -- ---------------------------------------------------------------------
 -- 4. BẢNG QUESTION_OPTIONS (Các phương án lựa chọn A, B, C, D)
--- Gợi ý: option_label CHAR(1), is_correct TINYINT(1) DEFAULT 0
 -- ---------------------------------------------------------------------
 CREATE TABLE `question_options` (
     `option_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -78,8 +78,6 @@ CREATE TABLE `question_options` (
 
 -- ---------------------------------------------------------------------
 -- 5. BẢNG EXAM_ATTEMPTS (Lượt thi thực tế của thí sinh)
--- Gợi ý: start_time (DATETIME NOT NULL), end_time (DATETIME NOT NULL),
--- submitted_at (DATETIME DEFAULT NULL), status ENUM('in_progress', 'submitted', 'locked')
 -- ---------------------------------------------------------------------
 CREATE TABLE `exam_attempts` (
     `attempt_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -97,10 +95,6 @@ CREATE TABLE `exam_attempts` (
 
 -- ---------------------------------------------------------------------
 -- 6. BẢNG STUDENT_ANSWERS (Lưu đáp án ngầm theo thời gian thực - TSK-09)
--- LƯU Ý KIẾN TRÚC SƯ:
--- 1) option_id phải cho phép NULL và dùng ON DELETE SET NULL
--- 2) Bắt buộc có UNIQUE KEY `uk_attempt_question` (`attempt_id`, `question_id`)
---    để dùng lệnh INSERT ... ON DUPLICATE KEY UPDATE khi Auto-save!
 -- ---------------------------------------------------------------------
 CREATE TABLE `student_answers` (
     `student_answer_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -112,6 +106,49 @@ CREATE TABLE `student_answers` (
     FOREIGN KEY (`attempt_id`) REFERENCES `exam_attempts`(`attempt_id`) ON DELETE CASCADE,
     FOREIGN KEY (`question_id`) REFERENCES `questions`(`question_id`) ON DELETE CASCADE,
     FOREIGN KEY (`option_id`) REFERENCES `question_options`(`option_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 7. BẢNG CLASSES (Lớp học do giảng viên tạo)
+-- ---------------------------------------------------------------------
+CREATE TABLE `classes` (
+    `class_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT UNSIGNED NOT NULL,
+    `class_name` VARCHAR(150) NOT NULL,
+    `class_code` VARCHAR(20) NOT NULL UNIQUE,
+    `description` TEXT DEFAULT NULL,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 8. BẢNG CLASS_MEMBERS (Danh sách thí sinh tham gia lớp học)
+-- ---------------------------------------------------------------------
+CREATE TABLE `class_members` (
+    `class_member_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `class_id` INT UNSIGNED NOT NULL,
+    `user_id` INT UNSIGNED NOT NULL,
+    `joined_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `status` ENUM('pending', 'active', 'removed') NOT NULL DEFAULT 'active',
+    UNIQUE KEY `uk_class_user` (`class_id`, `user_id`),
+    FOREIGN KEY (`class_id`) REFERENCES `classes`(`class_id`) ON DELETE CASCADE,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 9. BẢNG CLASS_EXAMS (Đề thi được giao cho từng lớp học)
+-- ---------------------------------------------------------------------
+CREATE TABLE `class_exams` (
+    `class_exam_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `class_id` INT UNSIGNED NOT NULL,
+    `exam_id` INT UNSIGNED NOT NULL,
+    `open_time` DATETIME DEFAULT NULL,
+    `close_time` DATETIME DEFAULT NULL,
+    `assigned_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `uk_class_exam` (`class_id`, `exam_id`),
+    FOREIGN KEY (`class_id`) REFERENCES `classes`(`class_id`) ON DELETE CASCADE,
+    FOREIGN KEY (`exam_id`) REFERENCES `exams`(`exam_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
