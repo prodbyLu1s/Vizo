@@ -58,7 +58,7 @@ CREATE TABLE `exams` (
 CREATE TABLE `questions` (
     `question_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `exam_id` INT UNSIGNED NOT NULL,
-    `content` TEXT NOT NULL,
+
     `points` DECIMAL(5,2) DEFAULT 1.00,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`exam_id`) REFERENCES `exams`(`exam_id`) ON DELETE CASCADE
