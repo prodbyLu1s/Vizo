@@ -19,7 +19,7 @@ Python chạy migration ở bước cài đặt/nâng cấp, không chạy DDL k
 ## Quan hệ dữ liệu mới
 
 - `exams` giữ định danh đề và nguồn soạn thảo trong `questions`/`question_options`.
-- `exam_versions` lưu một snapshot JSON có phiên bản, tiêu đề, thời lượng, câu hỏi, phương án, trọng số và khóa đáp án. Hash kiểm tra tính toàn vẹn; cùng nội dung dùng lại phiên bản. API không có thao tác sửa snapshot đã xuất bản.
+- `exam_versions` lưu một snapshot JSON có phiên bản, tiêu đề, thời lượng, câu hỏi, phương án, trọng số và khóa đáp án. Hash kiểm tra tính toàn vẹn sau khi giải mã và serialize theo thứ tự cố định của snapshot schema 1; không hash chuỗi JSON thô do DB trả về. Cùng nội dung dùng lại phiên bản. API không có thao tác sửa snapshot đã xuất bản.
 - `exam_version_items` bảo vệ định danh câu hỏi/phương án bằng FK, kể cả trước khi có đáp án học sinh. Thay đổi nội dung nguồn không đổi snapshot; xóa định danh đã dùng bị chặn.
 - `class_exams` ghim một `version_id`, có mã `room_code` riêng. Đã bỏ unique `(class_id,exam_id)` để một đề có thể được giao lại. Lần giao cũ không tự chuyển sang phiên bản mới.
 - Lượt mới có `class_exam_id`, `version_id`, `attribution_status=linked`. FK ghép ngăn gán một lượt sang phiên bản không thuộc lần giao. Tiếp tục lượt được tìm theo học sinh + lần giao, không theo đề chung.
@@ -43,8 +43,10 @@ HTTP datetime dùng ISO UTC có `Z`; giao diện dùng giờ Việt Nam. Thời 
 
 Phổ điểm tính tất cả lượt `submitted` có điểm, mỗi lượt một lần. Lượt nộp chưa có điểm được đếm và cảnh báo riêng, không biến null thành 0. Các khoảng `[0,2)`, `[2,4)`, `[4,6)`, `[6,8)`, `[8,10]`. Lịch sử chưa rõ lớp vẫn góp vào tổng/phổ điểm và có nhãn riêng. Tiến trình của một lần giao đếm thành viên hiện tại có ít nhất một lượt nộp **đúng lần giao đó**; không kéo lượt cũ hoặc lượt của lớp khác vào.
 
-Lượt thi dùng snapshot, không chạy một truy vấn phương án cho mỗi câu. Nguồn xuất bản lấy câu hỏi/phương án theo lô. Lưu đáp án dùng một upsert theo lô. Tổng quan không còn query số thứ tự cho từng dòng; dùng window function, yêu cầu MariaDB 10.2+ hoặc MySQL 8.0+. Kết quả hiện vẫn tải toàn bộ lịch sử cho DataTables; phân trang server và đo tải là M4, chưa khẳng định tối ưu cho dữ liệu lớn.
+Lượt thi dùng snapshot, không chạy một truy vấn phương án cho mỗi câu. Nguồn xuất bản lấy câu hỏi/phương án theo lô. Lưu đáp án dùng một upsert theo lô. Tổng quan không còn query số thứ tự cho từng dòng; dùng window function, bản Draft đặt tối thiểu MariaDB 10.4+ hoặc MySQL 8.0+. Kết quả hiện vẫn tải toàn bộ lịch sử cho DataTables; phân trang server và đo tải là M4, chưa khẳng định tối ưu cho dữ liệu lớn.
 
 ## Phạm vi còn lại
 
 M3 chưa có revision, operation_id, IndexedDB hoặc giải quyết xung đột nhiều tab/thiết bị. Hàng đợi localStorage hiện có giữ nguyên phạm vi: cùng tab, theo tài khoản/lượt, lưu trạng thái thật, nhận đáp án trước deadline. M4 còn import/export và nhật ký; M5 còn kiểm chứng Windows, tải, phục hồi và Figma. Xem `ROADMAP.md` để không nhầm nền tảng đã triển khai với tính năng chưa xây dựng.
+
+MySQL có thể chuẩn hóa khoảng trắng và sắp lại key của object JSON; tham khảo [tài liệu JSON chính thức](https://dev.mysql.com/doc/refman/8.0/en/json.html#json-normalization). Codec schema 1 giữ thứ tự key gốc của PHP/Python, thứ tự phần tử mảng và mọi thuộc tính để không bỏ qua dữ liệu khi xác minh. Không sửa checksum/backfill đã áp dụng để xử lý khác biệt định dạng.

@@ -11,9 +11,11 @@ Bản mở rộng dựa trên commit 553d6240c4b1fa9972dfe8e5f022ffea463564ed c�
 - Tác vụ hết hạn được gọi qua CLI và cùng dịch vụ chấm điểm với API; không cần truy cập lượt từ trình duyệt.
 - Hàng đợi localStorage cũ vẫn có 5 kiểm tra đã đạt trong phạm vi cùng tab; không suy ra rằng M3 đa tab đã hoàn thành.
 
-**Kết quả:** 40 kiểm tra API, 63 response thực tế khớp OpenAPI, 13 kiểm tra migration và 5 kiểm tra hàng đợi cùng tab đều đạt.
+**Kết quả:** 42 kiểm tra API, 65 response thực tế khớp OpenAPI, 13 kiểm tra migration và 5 kiểm tra hàng đợi cùng tab đều đạt.
 
 Runtime tại môi trường phát triển: PHP 8.4/MariaDB 11.8. Cấu hình CI bổ sung PHP 8.2 với MariaDB 10.4/MySQL 8.0; chỉ trạng thái run thực tế trong GitHub mới xác nhận kết quả của matrix này. Chưa xác nhận XAMPP Windows, tải lớn hoặc production.
+
+CI đầu tiên đã phát hiện việc kiểm tra hash trên chuỗi JSON thô không tương thích với MySQL. Đã sửa bằng thứ tự serialization cố định của snapshot schema 1, giữ nguyên các hash và migration đã phát hành; khác biệt whitespace/thứ tự object không làm lỗi đề, nhưng thay đổi nội dung vẫn bị từ chối trước khi tạo lượt hoặc trừ credit. Hai trường hợp hồi quy được thêm vào kiểm tra API. Xem trạng thái CI của commit mới nhất trên PR để xác nhận lại cả hai engine.
 
 ## Phạm vi giao diện
 

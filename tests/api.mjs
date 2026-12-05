@@ -12,6 +12,11 @@ class Client{
 }
 const sql=statement=>{const r=spawnSync(process.env.PHP_BINARY||'php',['-r',"require 'app/bootstrap.php'; Vizo\\Core\\Database::run($argv[1]);",statement],{env:process.env,encoding:'utf8'});assert.equal(r.status,0,r.stdout+r.stderr)};
 const rejectSql=statement=>{const r=spawnSync(process.env.PHP_BINARY||'php',['-r',"require 'app/bootstrap.php'; try { Vizo\\Core\\Database::run($argv[1]); exit(2); } catch (PDOException $e) { exit($e->getCode()==='23000'?0:1); }",statement],{env:process.env,encoding:'utf8'});assert.equal(r.status,0,'Expected a foreign-key rejection');};
+const rewriteSnapshot=(id,mode)=>{const r=spawnSync(process.env.PHP_BINARY||'php',['-r',`require 'app/bootstrap.php';
+function reverseObjects($v){if(!is_array($v))return $v;foreach($v as &$item)$item=reverseObjects($item);unset($item);return array_is_list($v)?$v:array_reverse($v,true);}
+$v=Vizo\\Core\\Database::one('SELECT title,snapshot_json FROM exam_versions WHERE version_id=?',[(int)$argv[1]]);
+$s=reverseObjects(json_decode($v['snapshot_json'],true,64,JSON_THROW_ON_ERROR));$s['title']=$argv[2]==='tamper'?'Integrity probe':$v['title'];
+Vizo\\Core\\Database::run('UPDATE exam_versions SET snapshot_json=? WHERE version_id=?',[json_encode($s,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),(int)$argv[1]]);`,String(id),mode],{env:process.env,encoding:'utf8'});assert.equal(r.status,0,r.stdout+r.stderr);};
 const guest=new Client();await guest.init();await guest.call('/api/overview',undefined,401);pass('Unauthenticated overview rejected');
 await guest.call('/api/register',{full_name:'Invalid admin',email:'admin2@example.test',password:'ExamplePass!2026',role:'admin'},422);pass('Public registration cannot create admins');
 const newTeacher=new Client();await newTeacher.init();const registered=await newTeacher.call('/api/register',{full_name:'Teacher sample',email:'new.teacher@example.test',password:'ExamplePass!2026',role:'teacher'},201);newTeacher.csrf=registered.csrf;pass('Teacher can self-register with the schema default of 20 credits',()=>{assert.equal(registered.user.role,'teacher');assert.equal(registered.user.credits,20)});
@@ -21,7 +26,9 @@ await teacher.call('/api/classes',{name:'No',description:''},419,{'X-CSRF-Token'
 const overview=await student.call('/api/overview');pass('Repository schema and seed resolve to the student lobby',()=>{assert.equal(overview.assignments.length,1);assert.equal(overview.assignments[0].room_code,'VIZO-PHP01')});
 const draft=await student.call('/api/room?code=VIZO-DRAFT01',undefined,404);pass('Draft exams do not become public rooms');
 const baselineVersion=await teacher.call('/api/exams/1/publish',{});pass('Python backfill and PHP publishing share the same snapshot encoding',()=>assert.equal(baselineVersion.version_number,1));
+rewriteSnapshot(baselineVersion.id,'tamper');const corrupt=await student.call('/api/attempts',{class_exam_id:1},503);const intactCredits=await teacher.call('/api/session');pass('Changed snapshot content is rejected before creating an attempt or charging credit',()=>{assert.equal(corrupt.code,'VERSION_INTEGRITY');assert.equal(intactCredits.user.credits,50)});rewriteSnapshot(baselineVersion.id,'restore');
 const room=await student.call('/api/room?code=VIZO-PHP01');const a=await student.call('/api/attempts',{class_exam_id:room.id},201);pass('Started exam never returns the answer key',()=>assert(a.exam.questions.every(q=>q.options.every(o=>!Object.hasOwn(o,'is_correct')))));
+pass('JSON object ordering and whitespace do not change snapshot integrity',()=>{assert.equal(a.version_id,baselineVersion.id);assert.equal(a.attempt_number,1)});
 const resumed=await student.call('/api/attempts',{class_exam_id:room.id},201);const currentTeacher=await teacher.call('/api/session');pass('Resume reuses the attempt and charges a single credit',()=>{assert.equal(a.id,resumed.id);assert.equal(currentTeacher.user.credits,49)});
 await other.call(`/api/attempts/${a.id}`,undefined,403);pass('A different student cannot read an attempt');
 await newTeacher.call(`/api/attempts/${a.id}`,undefined,403);pass('A different teacher cannot read another teacher attempt');

@@ -1,10 +1,10 @@
 {
   "baseCommit": "553d6240c4b1fa9972dfe8e5f022ffea463564ed",
   "contractVersion": "0.2.0",
-  "contractResponses": 63,
+  "contractResponses": 65,
   "runtime": "PHP 8.4 / MariaDB 11.8",
-  "executedAt": "2026-12-05T10:16:55.602Z",
-  "passed": 40,
+  "executedAt": "2026-12-05T14:05:04.726Z",
+  "passed": 42,
   "checks": [
     "Unauthenticated overview rejected",
     "Public registration cannot create admins",
@@ -14,7 +14,9 @@
     "Repository schema and seed resolve to the student lobby",
     "Draft exams do not become public rooms",
     "Python backfill and PHP publishing share the same snapshot encoding",
+    "Changed snapshot content is rejected before creating an attempt or charging credit",
     "Started exam never returns the answer key",
+    "JSON object ordering and whitespace do not change snapshot integrity",
     "Resume reuses the attempt and charges a single credit",
     "A different student cannot read an attempt",
     "A different teacher cannot read another teacher attempt",

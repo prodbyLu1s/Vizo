@@ -34,7 +34,7 @@ final class ExamVersions {
                 Http::fail(422,'INVALID_EXAM','Mỗi câu cần trọng số dương, bốn phương án và một đáp án đúng.');
         }unset($q);
         $snapshot=['snapshot_schema'=>1,'title'=>$exam['title'],'duration_minutes'=>(int)$exam['duration_minutes'],'questions'=>$questions];
-        $raw=json_encode($snapshot,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_LINE_TERMINATORS|JSON_THROW_ON_ERROR);
+        $raw=self::encodeSnapshot($snapshot);
         $hash=hash('sha256',$raw);
         $existing=DB::one('SELECT version_id AS id,version_number,content_hash FROM exam_versions WHERE exam_id=? AND content_hash=?',[$exam['exam_id'],$hash]);
         if($existing){$existing['id']=(int)$existing['id'];$existing['version_number']=(int)$existing['version_number'];return $existing;}
@@ -48,9 +48,28 @@ final class ExamVersions {
 
     public static function load(int $id):array {
         $v=DB::one('SELECT * FROM exam_versions WHERE version_id=?',[$id])??Http::fail(503,'VERSION_MISSING','Cần hoàn tất nâng cấp dữ liệu trước khi mở bài.');
-        if(!hash_equals($v['content_hash'],hash('sha256',$v['snapshot_json'])))Http::fail(503,'VERSION_INTEGRITY','Phiên bản đề chưa thể xác minh. Liên hệ người quản trị.');
         $snapshot=json_decode($v['snapshot_json'],true,64,JSON_THROW_ON_ERROR);
         if(($snapshot['snapshot_schema']??null)!==1)Http::fail(503,'VERSION_UNSUPPORTED','Phiên bản dữ liệu đề chưa được hỗ trợ.');
+        if(!hash_equals($v['content_hash'],hash('sha256',self::encodeSnapshot($snapshot))))Http::fail(503,'VERSION_INTEGRITY','Phiên bản đề chưa thể xác minh. Liên hệ người quản trị.');
         return $snapshot;
+    }
+
+    /** Schema 1 byte order matches the original PHP/Python writer, not DB JSON formatting. */
+    private static function encodeSnapshot(array $snapshot):string {
+        $snapshot=self::ordered($snapshot,['snapshot_schema','title','duration_minutes','questions']);
+        foreach($snapshot['questions'] as &$question){
+            $question=self::ordered($question,['id','content','points','options']);
+            foreach($question['options'] as &$option)$option=self::ordered($option,['id','content','option_label','is_correct']);
+            unset($option);
+        }unset($question);
+        return json_encode($snapshot,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_LINE_TERMINATORS|JSON_THROW_ON_ERROR);
+    }
+
+    private static function ordered(array $value,array $keys):array {
+        $ordered=[];
+        foreach($keys as $key)if(array_key_exists($key,$value)){$ordered[$key]=$value[$key];unset($value[$key]);}
+        // Retain unknown properties: they must change the digest, never disappear from verification.
+        ksort($value,SORT_STRING);
+        return $ordered+$value;
     }
 }

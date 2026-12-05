@@ -113,6 +113,7 @@ final class Assessment {
             }
             if($ce['opens_at']&&$now<strtotime($ce['opens_at']))Http::fail(409,'NOT_OPEN','Phòng thi chưa đến giờ mở.');
             if($ce['closes_at']&&$now>=strtotime($ce['closes_at']))Http::fail(409,'CLOSED','Phòng thi đã đóng.');
+            ExamVersions::load((int)$ce['version_id']);
             $teacher=DB::one('SELECT credits FROM users WHERE user_id=? FOR UPDATE',[$ce['teacher_id']]);
             if((int)$teacher['credits']<1)Http::fail(409,'NO_CREDITS','Giáo viên chưa đủ credit để mở lượt mới. Hãy liên hệ giáo viên.');
             if(!(int)$ce['question_count'])Http::fail(409,'EMPTY_EXAM','Đề chưa có câu hỏi.');
