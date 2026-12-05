@@ -1,28 +1,42 @@
 <?php
 declare(strict_types=1);
 namespace Vizo\Controllers;
-use Vizo\Core\{Auth,Http};
-use Vizo\Models\Assessment as A;
+
+use Vizo\Core\{Auth,Contract,Http};
+use Vizo\Models\{Assessment as A,ExamVersions};
+
 final class ApiController {
- public static function dispatch(string $method,string $path):never {
-  Auth::init();if($method==='GET'&&$path==='/api/session'){try{$u=Auth::user();}catch(\Vizo\Core\ApiError){$u=null;}Http::json(['user'=>$u,'csrf'=>$_SESSION['csrf']]);}
-  if($method!=='GET')Auth::csrf();$d=$method==='POST'?Http::input():[];
-  if($method==='POST'&&$path==='/api/login')Http::json(Auth::login($d));
-  if($method==='POST'&&$path==='/api/register')Http::json(Auth::register($d),201);
-  if($method==='POST'&&$path==='/api/logout'){Auth::logout();Http::json(['logged_out'=>true]);}
-  $u=Auth::user();if($method==='GET'&&$path==='/api/overview')Http::json(A::overview($u));
-  if($method==='POST'&&$path==='/api/classes'){Auth::user('teacher');Http::json(A::createClass($u,$d),201);}
-  if($method==='POST'&&$path==='/api/classes/join'){Auth::user('student');Http::json(A::join($u,$d));}
-  if($method==='POST'&&$path==='/api/exams'){Auth::user('teacher');Http::json(A::createExam($u,$d),201);}
-  if($method==='POST'&&$path==='/api/assignments'){Auth::user('teacher');Http::json(A::assign($u,$d),201);}
-  if($method==='GET'&&$path==='/api/room')Http::json(A::assignment($u,0,strtoupper((string)($_GET['code']??''))));
-  if($method==='GET'&&preg_match('~^/api/assignments/(\d+)$~',$path,$m))Http::json(A::assignment($u,(int)$m[1]));
-  if($method==='POST'&&$path==='/api/attempts'){Auth::user('student');Http::json(A::start($u,$d),201);}
-  if(preg_match('~^/api/attempts/(\d+)(?:/(answers|submit))?$~',$path,$m)){$id=(int)$m[1];$action=$m[2]??'';
-   if($method==='GET'&&$action==='')Http::json(A::get($u,$id));
-   if($method==='POST'&&$action==='answers'){Auth::user('student');Http::json(A::save($u,$id,$d));}
-   if($method==='POST'&&$action==='submit'){Auth::user('student');Http::json(A::submit($u,$id,$d));}
-  }
-  Http::fail(404,'NOT_FOUND','Không tìm thấy chức năng này.');
- }
+    public static function dispatch(string $method,string $path):never {
+        Auth::init();
+        [$operation,$id]=Contract::route($method,$path);
+        $name=$operation['operationId'];
+        if($name==='session'){
+            try{$u=Auth::user();}catch(\Vizo\Core\ApiError){$u=null;}
+            Http::json(['user'=>$u,'csrf'=>$_SESSION['csrf']]);
+        }
+        if($method!=='GET')Auth::csrf();
+        $u=null;
+        if(!in_array($name,['register','login'],true))$u=Auth::user($operation['x-role']??null);
+        $d=$method==='POST'?Http::input():[];
+        if($method==='POST')Contract::request($name,$d);
+        if($name==='login')Http::json(Auth::login($d));
+        if($name==='register')Http::json(Auth::register($d),201);
+        if($name==='logout'){Auth::logout();Http::json(['logged_out'=>true]);}
+        $result=match($name){
+            'overview'=>A::overview($u),
+            'createClass'=>A::createClass($u,$d),
+            'joinClass'=>A::join($u,$d),
+            'createExam'=>A::createExam($u,$d),
+            'publishExam'=>ExamVersions::publish($u,$id),
+            'assignExam'=>A::assign($u,$d),
+            'room'=>A::assignment($u,0,strtoupper((string)($_GET['code']??''))),
+            'assignment'=>A::assignment($u,$id),
+            'startAttempt'=>A::start($u,$d),
+            'attempt'=>A::get($u,$id),
+            'saveAnswers'=>A::save($u,$id,$d),
+            'submitAttempt'=>A::submit($u,$id,$d),
+            default=>throw new \LogicException('Contract operation has no handler'),
+        };
+        Http::json($result,in_array($name,['createClass','createExam','assignExam','startAttempt'],true)?201:200);
+    }
 }

@@ -1,12 +1,14 @@
 {
   "name": "vizo-assessment-ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "test": "node --test tests/*.test.cjs",
     "test:api": "node tests/api.mjs",
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "test:integration": "node scripts/test-integration.mjs",
+    "contract:check": "python3 tests/validate_contract.py"
   },
   "description": "TSK-04–07: PHP MVC, Bootstrap, Vanilla JS, SweetAlert2, Chart.js, DataTables. Front-end vendor files are committed; Node is only needed for development tests.",
   "dependencies": {

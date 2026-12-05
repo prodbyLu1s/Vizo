@@ -1,30 +1,9 @@
--- =====================================================================
--- DỰ ÁN VIZO - HỆ THỐNG KHẢO THÍ TRỰC TUYẾN (B2B SaaS)
--- Task: TSK-12 | Engine: InnoDB | Charset: utf8mb4
--- =====================================================================
+-- GENERATED from database/migrations/*.sql. Do not edit.
+-- Reference replay for an EMPTY selected database; no DROP, no seed.
+-- Use python database/setup_db.py for tracked upgrades and data steps.
 
-SET FOREIGN_KEY_CHECKS = 0;
+-- Canonical v1 baseline. Never edit after deployment.
 
-CREATE DATABASE IF NOT EXISTS `vizo_saas`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE `vizo_saas`;
-
--- Xóa các bảng cũ nếu tồn tại (xóa bảng con trước, bảng cha sau)
-DROP TABLE IF EXISTS `student_answers`;
-DROP TABLE IF EXISTS `exam_attempts`;
-DROP TABLE IF EXISTS `class_exams`;
-DROP TABLE IF EXISTS `class_members`;
-DROP TABLE IF EXISTS `classes`;
-DROP TABLE IF EXISTS `question_options`;
-DROP TABLE IF EXISTS `questions`;
-DROP TABLE IF EXISTS `exams`;
-DROP TABLE IF EXISTS `users`;
-
--- ---------------------------------------------------------------------
--- 1. BẢNG USERS (Tài khoản, gói B2B, Credit & Chống đăng nhập trùng)
--- ---------------------------------------------------------------------
 CREATE TABLE `users` (
     `user_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `full_name` VARCHAR(100) NOT NULL,
@@ -37,9 +16,6 @@ CREATE TABLE `users` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 2. BẢNG EXAMS (Đề thi & cấu hình phòng thi)
--- ---------------------------------------------------------------------
 CREATE TABLE `exams` (
     `exam_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` INT UNSIGNED NOT NULL,
@@ -52,9 +28,6 @@ CREATE TABLE `exams` (
     FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 3. BẢNG QUESTIONS (Ngân hàng câu hỏi của đề thi)
--- ---------------------------------------------------------------------
 CREATE TABLE `questions` (
     `question_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `exam_id` INT UNSIGNED NOT NULL,
@@ -64,9 +37,6 @@ CREATE TABLE `questions` (
     FOREIGN KEY (`exam_id`) REFERENCES `exams`(`exam_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 4. BẢNG QUESTION_OPTIONS (Các phương án lựa chọn A, B, C, D)
--- ---------------------------------------------------------------------
 CREATE TABLE `question_options` (
     `option_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `question_id` INT UNSIGNED NOT NULL,
@@ -76,9 +46,6 @@ CREATE TABLE `question_options` (
     FOREIGN KEY (`question_id`) REFERENCES `questions`(`question_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 5. BẢNG EXAM_ATTEMPTS (Lượt thi thực tế của thí sinh)
--- ---------------------------------------------------------------------
 CREATE TABLE `exam_attempts` (
     `attempt_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `exam_id` INT UNSIGNED NOT NULL,
@@ -93,9 +60,6 @@ CREATE TABLE `exam_attempts` (
     FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 6. BẢNG STUDENT_ANSWERS (Lưu đáp án ngầm theo thời gian thực - TSK-09)
--- ---------------------------------------------------------------------
 CREATE TABLE `student_answers` (
     `student_answer_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `attempt_id` INT UNSIGNED NOT NULL,
@@ -108,9 +72,6 @@ CREATE TABLE `student_answers` (
     FOREIGN KEY (`option_id`) REFERENCES `question_options`(`option_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 7. BẢNG CLASSES (Lớp học do giảng viên tạo)
--- ---------------------------------------------------------------------
 CREATE TABLE `classes` (
     `class_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` INT UNSIGNED NOT NULL,
@@ -122,9 +83,6 @@ CREATE TABLE `classes` (
     FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 8. BẢNG CLASS_MEMBERS (Danh sách thí sinh tham gia lớp học)
--- ---------------------------------------------------------------------
 CREATE TABLE `class_members` (
     `class_member_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `class_id` INT UNSIGNED NOT NULL,
@@ -136,9 +94,6 @@ CREATE TABLE `class_members` (
     FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 9. BẢNG CLASS_EXAMS (Đề thi được giao cho từng lớp học)
--- ---------------------------------------------------------------------
 CREATE TABLE `class_exams` (
     `class_exam_id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `class_id` INT UNSIGNED NOT NULL,
@@ -151,4 +106,62 @@ CREATE TABLE `class_exams` (
     FOREIGN KEY (`exam_id`) REFERENCES `exams`(`exam_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-SET FOREIGN_KEY_CHECKS = 1;
+-- Additive upgrade. A Python data step runs before 0003.
+CREATE TABLE exam_versions (
+ version_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ exam_id INT UNSIGNED NOT NULL,
+ version_number INT UNSIGNED NOT NULL,
+ title VARCHAR(255) NOT NULL,
+ duration_minutes SMALLINT UNSIGNED NOT NULL,
+ question_count INT UNSIGNED NOT NULL,
+ snapshot_json JSON NOT NULL,
+ content_hash CHAR(64) NOT NULL,
+ published_at DATETIME NOT NULL,
+ UNIQUE KEY uk_exam_version (exam_id, version_number),
+ UNIQUE KEY uk_exam_content (exam_id, content_hash),
+ UNIQUE KEY uk_exam_version_id (exam_id, version_id),
+ CONSTRAINT fk_version_exam FOREIGN KEY (exam_id) REFERENCES exams(exam_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Stable identifiers used by published JSON must survive even before answers exist.
+CREATE TABLE exam_version_items (
+ version_item_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ version_id INT UNSIGNED NOT NULL,
+ question_id INT UNSIGNED NOT NULL,
+ option_id INT UNSIGNED NULL,
+ UNIQUE KEY uk_version_item (version_id, question_id, option_id),
+ CONSTRAINT fk_item_version FOREIGN KEY (version_id) REFERENCES exam_versions(version_id) ON DELETE CASCADE,
+ CONSTRAINT fk_item_question FOREIGN KEY (question_id) REFERENCES questions(question_id) ON DELETE RESTRICT,
+ CONSTRAINT fk_item_option FOREIGN KEY (option_id) REFERENCES question_options(option_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE class_exams
+ ADD COLUMN version_id INT UNSIGNED NULL,
+ ADD COLUMN room_code VARCHAR(20) NULL,
+ ADD KEY idx_class_assignments (class_id, class_exam_id),
+ ADD UNIQUE KEY uk_assignment_room (room_code),
+ ADD UNIQUE KEY uk_assignment_version (class_exam_id, version_id),
+ ADD CONSTRAINT fk_assignment_version FOREIGN KEY (exam_id, version_id) REFERENCES exam_versions(exam_id, version_id) ON DELETE RESTRICT;
+ALTER TABLE class_exams DROP INDEX uk_class_exam;
+
+ALTER TABLE exam_attempts
+ ADD COLUMN class_exam_id INT UNSIGNED NULL,
+ ADD COLUMN version_id INT UNSIGNED NULL,
+ ADD COLUMN attribution_status ENUM('linked','legacy_unattributed') NOT NULL DEFAULT 'legacy_unattributed',
+ ADD KEY idx_attempt_assignment_user (class_exam_id, user_id, status, attempt_id),
+ ADD KEY idx_attempt_expiry (status, end_time),
+ ADD CONSTRAINT fk_attempt_version FOREIGN KEY (exam_id, version_id) REFERENCES exam_versions(exam_id, version_id) ON DELETE RESTRICT,
+ ADD CONSTRAINT fk_attempt_assignment FOREIGN KEY (class_exam_id, version_id) REFERENCES class_exams(class_exam_id, version_id) ON DELETE RESTRICT;
+
+-- An accidental question/option delete must not erase saved student answers.
+ALTER TABLE student_answers
+ DROP FOREIGN KEY student_answers_ibfk_2,
+ DROP FOREIGN KEY student_answers_ibfk_3,
+ ADD CONSTRAINT fk_answer_question_history FOREIGN KEY (question_id) REFERENCES questions(question_id) ON DELETE RESTRICT,
+ ADD CONSTRAINT fk_answer_option_history FOREIGN KEY (option_id) REFERENCES question_options(option_id) ON DELETE RESTRICT;
+
+-- 0002's data step must finish first. Legacy attempt attribution remains nullable.
+ALTER TABLE class_exams
+ MODIFY version_id INT UNSIGNED NOT NULL,
+ MODIFY room_code VARCHAR(20) NOT NULL;
+ALTER TABLE exam_attempts MODIFY version_id INT UNSIGNED NOT NULL;

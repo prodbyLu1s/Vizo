@@ -14,5 +14,6 @@ final class Database {
  public static function one(string $sql,array $args=[]):?array {return self::rows($sql,$args)[0]??null;}
  public static function run(string $sql,array $args=[]):void {$s=self::connection()->prepare($sql);$s->execute($args);}
  public static function insert(string $sql,array $args=[]):int {self::run($sql,$args);return (int)self::connection()->lastInsertId();}
+ public static function now():int {return (int)self::one('SELECT UNIX_TIMESTAMP(UTC_TIMESTAMP()) AS n')['n'];}
  public static function transaction(callable $fn):mixed { $db=self::connection();$db->beginTransaction();try{$result=$fn();$db->commit();return $result;}catch(\Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;} }
 }

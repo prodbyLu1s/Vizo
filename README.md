@@ -5,7 +5,7 @@ Nền tảng khảo thí trực tuyến theo mô hình B2B SaaS giúp các trung
 
 ### Tóm tắt
 
-**Vizo** là hệ thống web khảo thí và đánh giá năng lực trực tuyến được xây dựng trên nền tảng **PHP 8.2.12 (PDO), MySQL 15.1 (InnoDB), JavaScript** kết hợp cùng các tiến trình tự động hóa bằng **Python 3.12**. Hệ thống giải quyết trọn vẹn quy trình khảo thí từ khâu bóc tách ngân hàng câu hỏi tự động, trộn đề ngẫu nhiên, lưu bài làm tức thì (Auto-save) cho đến xuất báo cáo thống kê và chứng chỉ.
+**Vizo** là hệ thống web khảo thí và đánh giá năng lực trực tuyến được xây dựng trên nền tảng **PHP 8.2+ (PDO), MySQL 8.0+ hoặc MariaDB 10.4+ (InnoDB), JavaScript** kết hợp cùng các tiến trình tự động hóa bằng **Python 3.12**. Hệ thống giải quyết trọn vẹn quy trình khảo thí từ khâu bóc tách ngân hàng câu hỏi tự động, trộn đề ngẫu nhiên, lưu bài làm tức thì (Auto-save) cho đến xuất báo cáo thống kê và chứng chỉ.
 
 ### Mục tiêu
 
@@ -17,62 +17,86 @@ Các trung tâm ngoại ngữ, giảng viên tự do và doanh nghiệp vừa v�
 | N25DTCN203 | Bùi Ngọc Thái | Backend |
 | N25DTCN194 | Trang Thanh Phong | Frontend |
 
-## Bản triển khai TSK-04–TSK-07
+## Draft 0.2 — nền tảng dữ liệu và TSK-04–07
 
-Nhánh này bổ sung website PHP MVC/PDO chạy trên **schema SQL hiện có**. `database/schema.sql` và `database/seed.sql` được giữ nguyên; Python tiếp tục khởi tạo bảng và dữ liệu mẫu. Các mục tiêu trong phần giới thiệu ở trên là định hướng toàn dự án, không phải toàn bộ tính năng đã có trong bản này.
+Website dùng PHP MVC/PDO với database thật. Giao diện TSK-04–07 gồm sảnh học sinh/giáo viên, đăng nhập/đăng ký, phòng chờ, phòng thi hai cột và Chart.js/DataTables. Hai mốc nền tảng **M1/M2** bổ sung OpenAPI thực thi được, migration giữ dữ liệu, lần giao có mã phòng riêng và phiên bản đề cố định. Các mục tiêu rộng hơn trong phần giới thiệu là định hướng, không phải toàn bộ tính năng đã có.
 
-| Nhiệm vụ | Phần thực hiện |
-| --- | --- |
-| TSK-04 | HTML5, Bootstrap 5, header/footer chung, giao diện sáng/tối, responsive, phím Tab và giảm chuyển động |
-| TSK-05 | Thi hai cột, câu hỏi một lựa chọn, điều hướng tiến trình, đồng hồ máy chủ, SweetAlert2 xác nhận nộp |
-| TSK-06 | Đăng nhập, tự đăng ký học sinh/giáo viên, sảnh học sinh, mã phòng và phòng chờ |
-| TSK-07 | Sảnh giáo viên, tạo lớp/đề/giao bài, Chart.js phổ điểm, DataTables tìm kiếm/sắp xếp/phân trang kết quả |
+Đọc [lộ trình và tiêu chí nghiệm thu](docs/ROADMAP.md) trước khi đánh dấu nhiệm vụ hoàn thành. [Kiến trúc dữ liệu](docs/INTEGRATION.md), [hợp đồng HTTP](contracts/openapi.json), [hướng dẫn API](docs/API.md) và [kết quả kiểm tra](docs/REVIEW.md) cùng mô tả bản này.
 
-Các API PHP tối thiểu phục vụ bốn màn hình này được bổ sung vì kho mã gốc chưa có PHP/API. Phạm vi, hợp đồng JSON và các điểm cần thống nhất với nhóm backend nằm trong [docs/INTEGRATION.md](docs/INTEGRATION.md) và [docs/API.md](docs/API.md).
+### Cài mới trên XAMPP/PHP CLI
 
-### Chạy với XAMPP hoặc PHP CLI
+Yêu cầu PHP 8.2+ với pdo_mysql; MariaDB 10.4+ hoặc MySQL 8.0+; Python 3.12. Node chỉ cần cho kiểm thử/cập nhật vendor. Font và thư viện giao diện đã được lưu trong public/assets, không cần CDN.
 
-Yêu cầu: PHP **8.2+** với `pdo_mysql`, MySQL/MariaDB với InnoDB, Python và hai thư viện cho bộ khởi tạo: `mysql-connector-python`, `python-dotenv`. Các thư viện giao diện và font đã nằm trong `public/assets`, không cần CDN hoặc Node để chạy website.
-
-1. Bật MySQL trong XAMPP. Sao chép `.env.example` thành `.env`, chỉnh `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` theo máy của bạn.
-2. Chỉ trên **cơ sở dữ liệu phát triển có thể xóa**, chạy:
+1. Bật database. Sao chép .env.example thành .env và chỉnh DB_HOST/PORT/USER/PASS/NAME. APP_ENV=local chỉ dùng ở máy phát triển.
+2. Trên một DB mới, rỗng, cài dependencies và tạo dữ liệu mẫu rõ ràng:
 
    ```bash
-   python -m pip install mysql-connector-python python-dotenv
-   python database/setup_db.py
+   python -m pip install -r database/requirements.txt
+   python database/setup_db.py --seed
+   python database/setup_db.py --status
    ```
 
-   Bộ SQL hiện có **DROP bảng và đặt lại dữ liệu mẫu** mỗi lần chạy. Đây là lệnh khởi tạo/reset, không phải migration an toàn cho dữ liệu đang sử dụng. Đặt `DB_NAME` riêng nếu máy đã có dữ liệu cần giữ.
-3. Từ thư mục gốc dự án, chạy:
+   Nếu không cần dữ liệu mẫu, bỏ --seed. Lệnh mặc định chỉ nâng cấp, không DROP bảng và không reset dữ liệu. Seed bị từ chối trên DB đã nâng cấp hoặc có dữ liệu. Không nạp riêng seed.sql vào cấu trúc mới vì bước chuyển đổi phiên bản cần chạy qua Python.
+3. Chạy PHP từ thư mục gốc:
 
    ```bash
    php -S 127.0.0.1:8080 -t public public/router.php
    ```
 
-   Trên Windows có thể dùng `C:\xampp\php\php.exe` thay cho `php`. Mở `http://127.0.0.1:8080/`.
+   Mở http://127.0.0.1:8080/. Windows có thể thay php bằng C:\xampp\php\php.exe.
 
-Với Apache, nên trỏ DocumentRoot vào `Vizo/public` và bật `mod_rewrite`/`AllowOverride`. Nếu dùng `http://localhost/Vizo/public/`, đặt `APP_BASE_PATH=/Vizo/public`; đường dẫn asset, API và cookie sẽ cùng tiền tố. Không trỏ máy chủ công khai vào thư mục gốc chứa cấu hình và SQL. `storage/` cần được PHP tạo/ghi bên ngoài thư mục public.
+Với Apache, trỏ DocumentRoot vào Vizo/public, bật mod_rewrite/AllowOverride và cho PHP ghi storage/. Nếu chạy dưới http://localhost/Vizo/public/, đặt APP_BASE_PATH=/Vizo/public. Không công khai thư mục gốc chứa cấu hình. Chưa xác nhận trực tiếp XAMPP Windows; xem lộ trình M5.
 
-### Dữ liệu thử nghiệm
+### Nâng cấp DB v1 đang có dữ liệu
 
-Các tài khoản sau đến từ `seed.sql`, chỉ dùng ở máy phát triển; mật khẩu chung là `password`:
+Sao lưu, thử phục hồi và thử nâng cấp trên bản sao trước. Chọn cửa sổ bảo trì, dừng lưu lượng ghi và không nâng cấp giữa một kỳ thi. Sau đó chạy:
+
+```bash
+python database/setup_db.py
+python database/setup_db.py --status
+```
+
+Không dùng --seed khi nâng cấp. Runner xác minh baseline, tiếp nhận lịch sử version 1 và áp dụng các thay đổi còn thiếu. Giữ mọi cột/hàng nghiệp vụ gốc; lượt cũ được đánh dấu legacy_unattributed, giữ điểm, không tự đoán lớp hoặc khẳng định đã biết đề lịch sử. Lượt mới có đầy đủ lần giao và phiên bản đề.
+
+Migration có checksum và khóa chống hai runner chạy đồng thời. DDL của MySQL/MariaDB có thể tự commit; **không có cam kết rollback toàn bộ DDL**. Nếu migration lỗi, runner ghi failed và chặn chạy lại tự động. Người vận hành cần khôi phục bản sao lưu hoặc sửa có kiểm chứng từng bước, không xóa dòng lịch sử rồi thử lại mù quáng. Đổi checksum của migration đã triển khai cũng bị từ chối.
+
+Cấu trúc chuẩn nằm trong database/migrations/. schema.sql là bản SQL tham khảo sinh tự động bằng `python database/migrate.py --write-snapshot`; không chỉnh hoặc dùng nó thay runner. Kiểm tra drift bằng --check-snapshot.
+
+### Dữ liệu thử
+
+Tài khoản seed chỉ dùng ở môi trường phát triển; mật khẩu chung là password:
 
 | Vai trò | Email | Luồng thử |
 | --- | --- | --- |
-| Giáo viên | gv.an@vizo.vn | Xem lớp PHP K24, tiến trình, phổ điểm; tạo lớp/đề và giao bài |
-| Học sinh | sv.cuong@vizo.vn | Phòng `VIZO-PHP01`, xem phòng chờ, bắt đầu lượt mới và nộp bài |
-| Học sinh | sv.dung@vizo.vn | Tiếp tục lượt đang làm trong seed |
+| Giáo viên | gv.an@vizo.vn | Dashboard, tạo lớp/đề, giao lại cùng đề cho lớp |
+| Học sinh | sv.cuong@vizo.vn | Mã lớp CLS-PHP24, phòng VIZO-PHP01 trên seed đơn giản |
+| Học sinh | sv.dung@vizo.vn | Xem lịch sử chưa xác minh từ seed trước phiên bản mới |
 
-Mã lớp mẫu: `CLS-PHP24`. Mã lớp dùng tham gia lớp; mã phòng dùng mở đề đã giao. Cả giáo viên và học sinh đều được tự đăng ký. Tài khoản mới dùng mặc định SQL (gói Free, 20 credit); mỗi lượt thi mới trừ 1 credit của chủ đề, tiếp tục cùng lượt không trừ thêm. Giao diện quản trị admin chưa thuộc vòng này.
+Phòng mới có mã ROOM-… riêng cho lần giao; không lấy mã đề thay mã phòng. Cả học sinh/giáo viên tự đăng ký, admin không tự đăng ký. Tài khoản mới dùng mặc định SQL: Free, 20 credit. Lượt thi mới dùng một credit của giáo viên sở hữu đề; tiếp tục cùng lượt không trừ thêm. Phổ điểm tính mọi lượt đã nộp có điểm, mỗi lượt một lần; điểm null được cảnh báo riêng.
 
-### Kiểm tra
+### Kiểm tra và tác vụ nền
 
 ```bash
+python -m pip install -r tests/requirements.txt
 node --test tests/answers.test.cjs
+python database/migrate.py --check-snapshot
+python tests/validate_contract.py
 ```
 
-Để chạy `tests/api.mjs`, cấu hình PHP và script kiểm tra cùng trỏ vào **`DB_NAME=vizo_ui_test`**, khởi tạo schema/seed sạch trong DB đó, rồi chạy `node tests/api.mjs` với `TEST_BASE_URL` trỏ đến PHP server. Script cố ý từ chối tên DB khác; nó tạo dữ liệu thử và thay đổi deadline trong DB thử. `PHP_BINARY` cho phép chọn PHP của XAMPP. Không chạy kiểm thử API trên DB đang dùng.
+Integration cần DB thử riêng, APP_ENV=local, DB_NAME=vizo_ui_test và DB_USER có quyền tạo/xóa các DB fixture *_test. Chạy:
 
-Kết quả thực tế của vòng này: [docs/test-results.json](docs/test-results.json). Môi trường kiểm tra là PHP 8.4/MariaDB 11.8; chưa kiểm tra trực tiếp Apache/XAMPP Windows hay tải đồng thời lớn. [docs/REVIEW.md](docs/REVIEW.md) ghi các kiểm tra trình duyệt và giới hạn còn lại.
+```bash
+node scripts/test-integration.mjs --reset-test-database
+```
 
-Khi cập nhật vendor: `npm ci` rồi `npm run vendor`. Khi đưa lên môi trường thật, dùng `APP_ENV=production`, HTTPS được cấu hình tại web server, tài khoản DB riêng và bỏ dữ liệu/tài khoản seed. Các API hiện tại là hợp đồng tích hợp đề xuất cho TSK-03, chưa thay thế quyết định của nhóm backend.
+Lệnh trên chỉ chấp nhận DB thử được chỉ định, dựng seed sạch, kiểm tra nâng cấp trên vizo_upgrade_test, chạy PHP server rồi kiểm API/contract. Nó reset dữ liệu thử; tuyệt đối không dùng cấu hình DB vận hành. PHP_BINARY/PYTHON_BINARY/TEST_PORT cho phép chọn runtime và cổng. CI ở .github/workflows/verify.yml chạy PHP 8.2 với MariaDB 10.4 và MySQL 8.0; trạng thái run thực tế trên PR là bằng chứng, không coi chỉ có file YAML là CI đã đạt.
+
+Để hoàn tất lượt hết hạn khi không có người mở trang, cấu hình cron hoặc Task Scheduler chạy định kỳ:
+
+```bash
+php scripts/expire-attempts.php --limit=100
+```
+
+CLI dùng cùng dịch vụ chấm điểm với API; không tự cài lịch trên máy người dùng. --limit là số lượt tối đa mỗi lần, cần chọn lịch/tần suất theo tải đã đo.
+
+Khi cập nhật vendor: npm ci rồi npm run vendor. Khi triển khai thật: HTTPS, APP_ENV=production, tài khoản DB có quyền phù hợp, bỏ tài khoản mẫu, cấu hình thời gian host/DB, sao lưu và kiểm thử phục hồi. Các tính năng M3–M5 chưa triển khai được ghi rõ trong ROADMAP.md.

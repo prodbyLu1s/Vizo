@@ -1,0 +1,2424 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Vizo Draft API",
+    "version": "0.2.0",
+    "description": "Executable request subset: objects, arrays, strings, integers, enums, bounds and local refs. Full response schemas are checked by tests. Classroom attribution/version upgrade; offline conflict protocol remains roadmap M3."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/session": {
+      "get": {
+        "operationId": "session",
+        "summary": "session",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-role": null
+      }
+    },
+    "/api/register": {
+      "post": {
+        "operationId": "register",
+        "summary": "register",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Auth"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-role": null,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "login",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Auth"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-role": null,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "logout",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "logged_out": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "logged_out"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": null,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "operationId": "overview",
+        "summary": "overview",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Overview"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": null
+      }
+    },
+    "/api/classes": {
+      "post": {
+        "operationId": "createClass",
+        "summary": "createClass",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Class"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "teacher",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClass"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/classes/join": {
+      "post": {
+        "operationId": "joinClass",
+        "summary": "joinClass",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "student",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinClass"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/exams": {
+      "post": {
+        "operationId": "createExam",
+        "summary": "createExam",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExamCreated"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "teacher",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExam"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/exams/{id}/publish": {
+      "post": {
+        "operationId": "publishExam",
+        "summary": "publishExam",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Version"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "teacher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assignments": {
+      "post": {
+        "operationId": "assignExam",
+        "summary": "assignExam",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "room_code": {
+                          "type": "string"
+                        },
+                        "version_id": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "room_code",
+                        "version_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "teacher",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignExam"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/room": {
+      "get": {
+        "operationId": "room",
+        "summary": "room",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Room"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": null,
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          }
+        ]
+      }
+    },
+    "/api/assignments/{id}": {
+      "get": {
+        "operationId": "assignment",
+        "summary": "assignment",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Room"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": null,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/attempts": {
+      "post": {
+        "operationId": "startAttempt",
+        "summary": "startAttempt",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "student",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAttempt"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}": {
+      "get": {
+        "operationId": "attempt",
+        "summary": "attempt",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": null,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}/answers": {
+      "post": {
+        "operationId": "saveAnswers",
+        "summary": "saveAnswers",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "student",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswers"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attempts/{id}/submit": {
+      "post": {
+        "operationId": "submitAttempt",
+        "summary": "submitAttempt",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    },
+                    "server_now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contract_version": {
+                      "type": "string",
+                      "enum": [
+                        "0.2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "server_now",
+                    "contract_version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-role": "student",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "vizo_session"
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "teacher"
+            ]
+          },
+          "plan_type": {
+            "type": "string",
+            "enum": [
+              "free",
+              "basic",
+              "pro"
+            ]
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "email",
+          "role",
+          "plan_type",
+          "credits"
+        ],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "csrf": {
+            "type": "string",
+            "minLength": 32
+          }
+        },
+        "required": [
+          "user",
+          "csrf"
+        ],
+        "additionalProperties": true
+      },
+      "Auth": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "csrf": {
+            "type": "string",
+            "minLength": 32
+          }
+        },
+        "required": [
+          "user",
+          "csrf"
+        ],
+        "additionalProperties": false
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "Register": {
+        "type": "object",
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 72
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "teacher"
+            ]
+          }
+        },
+        "required": [
+          "full_name",
+          "email",
+          "password",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "CreateClass": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "JoinClass": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "QuestionInput": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "content",
+          "options",
+          "correct"
+        ],
+        "additionalProperties": false
+      },
+      "CreateExam": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionInput"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "title",
+          "duration_minutes",
+          "questions"
+        ],
+        "additionalProperties": false
+      },
+      "AssignExam": {
+        "type": "object",
+        "properties": {
+          "class_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "opens_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "closes_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "class_id",
+          "exam_id"
+        ],
+        "additionalProperties": false
+      },
+      "StartAttempt": {
+        "type": "object",
+        "properties": {
+          "class_exam_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "class_exam_id"
+        ],
+        "additionalProperties": false
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "option_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "question_id",
+          "option_id"
+        ],
+        "additionalProperties": false
+      },
+      "SaveAnswers": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "additionalProperties": false
+      },
+      "Empty": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "PublicOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "content": {
+            "type": "string"
+          },
+          "option_label": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "option_label"
+        ],
+        "additionalProperties": false
+      },
+      "Option": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "content": {
+            "type": "string"
+          },
+          "option_label": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "is_correct": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "option_label"
+        ],
+        "additionalProperties": false
+      },
+      "Question": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "content": {
+            "type": "string"
+          },
+          "points": {
+            "type": "number",
+            "minimum": 0
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "points",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "ExamView": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "class_name": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "class_name",
+          "questions"
+        ],
+        "additionalProperties": false
+      },
+      "Attempt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "class_exam_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "version_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "attribution_status": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "legacy_unattributed"
+            ]
+          },
+          "review_available": {
+            "type": "boolean"
+          },
+          "history_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "submitted",
+              "locked"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deadline_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10
+          },
+          "attempt_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam": {
+            "$ref": "#/components/schemas/ExamView"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "exam_id",
+          "class_exam_id",
+          "version_id",
+          "version_number",
+          "attribution_status",
+          "review_available",
+          "history_notice",
+          "status",
+          "started_at",
+          "deadline_at",
+          "submitted_at",
+          "score",
+          "attempt_number",
+          "exam",
+          "answers"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "in_progress",
+                    "locked"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "score": {
+                  "type": "null"
+                },
+                "exam": {
+                  "properties": {
+                    "questions": {
+                      "items": {
+                        "properties": {
+                          "options": {
+                            "items": {
+                              "$ref": "#/components/schemas/PublicOption"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Class": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "class_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "class_name": {
+            "type": "string"
+          },
+          "class_code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "class_id",
+          "class_name",
+          "class_code",
+          "description",
+          "is_active",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "ClassSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "member_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "description",
+          "is_active",
+          "member_count"
+        ],
+        "additionalProperties": false
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "class_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "room_code": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "class_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "question_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "opens_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "closes_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "class_id",
+          "exam_id",
+          "version_id",
+          "room_code",
+          "class_name",
+          "title",
+          "duration_minutes",
+          "question_count",
+          "version_number",
+          "opens_at",
+          "closes_at"
+        ],
+        "additionalProperties": true
+      },
+      "AttemptSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "class_exam_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "version_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "attribution_status": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "legacy_unattributed"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "submitted",
+              "locked"
+            ]
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "class_name": {
+            "type": "string"
+          },
+          "attempt_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "deadline_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "exam_id",
+          "class_exam_id",
+          "version_id",
+          "attribution_status",
+          "status",
+          "submitted_at",
+          "score",
+          "full_name",
+          "title",
+          "class_name",
+          "attempt_number",
+          "deadline_at"
+        ],
+        "additionalProperties": false
+      },
+      "Statistics": {
+        "type": "object",
+        "properties": {
+          "submitted_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scored_submitted_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unscored_submitted_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "legacy_submitted_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "histogram": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "counting_policy": {
+            "type": "string",
+            "enum": [
+              "all_submitted_attempts"
+            ]
+          }
+        },
+        "required": [
+          "submitted_count",
+          "active_count",
+          "scored_submitted_count",
+          "unscored_submitted_count",
+          "legacy_submitted_count",
+          "histogram",
+          "counting_policy"
+        ],
+        "additionalProperties": false
+      },
+      "ExamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "exam_code": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "is_published": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "question_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version_number": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "exam_code",
+          "duration_minutes",
+          "is_published",
+          "question_count",
+          "version_number"
+        ],
+        "additionalProperties": false
+      },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassSummary"
+            }
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assignment"
+            }
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptSummary"
+            }
+          },
+          "exams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSummary"
+            }
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/Statistics"
+          }
+        },
+        "required": [
+          "classes",
+          "assignments",
+          "attempts",
+          "exams",
+          "statistics"
+        ],
+        "additionalProperties": false
+      },
+      "ExamCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_violations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "is_published": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version_number": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "exam_id",
+          "user_id",
+          "exam_code",
+          "title",
+          "duration_minutes",
+          "max_violations",
+          "is_published",
+          "created_at",
+          "version_id",
+          "version_number"
+        ],
+        "additionalProperties": false
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "version_number",
+          "content_hash"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/Attempt"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contract_version": {
+            "type": "string",
+            "enum": [
+              "0.2.0"
+            ]
+          }
+        },
+        "required": [
+          "error",
+          "server_now",
+          "contract_version"
+        ],
+        "additionalProperties": false
+      },
+      "Room": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "class_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exam_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "room_code": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "class_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "question_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "opens_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "closes_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "teacher_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "is_published": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "is_active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "in_progress",
+                    "submitted",
+                    "locked"
+                  ]
+                },
+                "started_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "deadline_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "started_at",
+                "deadline_at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "class_id",
+          "exam_id",
+          "version_id",
+          "room_code",
+          "class_name",
+          "title",
+          "duration_minutes",
+          "question_count",
+          "version_number",
+          "opens_at",
+          "closes_at",
+          "teacher_id",
+          "is_published",
+          "is_active",
+          "attempts"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

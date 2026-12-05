@@ -1,38 +1,50 @@
-# Phạm vi và tích hợp TSK-04–07
+# Kiến trúc và tích hợp dữ liệu — Draft 0.2.0
 
-Đối chiếu bảng phân công công khai ngày 05/12/2026; bản TSV đọc được lưu tại `docs/task-allocation.tsv`. TSK-03 (hợp đồng API) vẫn đang thực hiện. Website dùng đúng PHP 8 MVC + PDO + MySQL/MariaDB, HTML5/Bootstrap 5, Vanilla JS, SweetAlert2, Chart.js và DataTables; không đưa Prisma hoặc Passport vào dự án.
+Stack giữ nguyên PHP MVC/PDO + MySQL/MariaDB, SQL và Python, HTML5/Bootstrap/Vanilla JS. Nền tảng hiện gồm hai mốc M1/M2 của `ROADMAP.md`. TSK-04–07 giữ giao diện đã duyệt; hợp đồng TSK-03 có bản thực thi để nhóm review, chưa coi việc tạo file đặc tả là phê duyệt nghiệp vụ của nhóm.
 
-## Nguồn dữ liệu
+## Nguồn chuẩn và trách nhiệm
 
-`schema.sql`/`seed.sql` là nguồn chuẩn. Python thực thi hai file này, chấp nhận `DB_NAME`, đặt timezone UTC và trả mã thoát khác 0 khi thất bại. Không có migration thay thế, không sửa hai file SQL. Cả PHP và Python dùng `DB_PASS`; `DB_PASSWORD` vẫn được đọc để tương thích cấu hình cũ.
-
-| Giao diện/API view model | Cột SQL thật |
+| Nội dung | Nguồn chuẩn |
 | --- | --- |
-| user.id, mật khẩu | users.user_id, users.password |
-| class.id/name/code | classes.class_id/class_name/class_code |
-| assignment.id, opens_at/closes_at | class_exams.class_exam_id, open_time/close_time |
-| room_code | exams.exam_code |
-| question.id/content/points | questions.question_id/content/points |
-| option.id/content | question_options.option_id/option_content |
-| attempt.id, started_at/deadline_at | exam_attempts.attempt_id, start_time/end_time |
-| answers | student_answers, khóa duy nhất (attempt_id, question_id) |
+| Dữ liệu vận hành | DB của môi trường đang chạy |
+| Cấu trúc DB | `database/migrations/*.sql`, phiên bản/checksum trong `schema_migrations` |
+| SQL tham khảo cho DB mới | `database/schema.sql`, sinh bằng `migrate.py --write-snapshot`; không chỉnh độc lập |
+| Hợp đồng HTTP | `contracts/openapi.json`; cùng mô tả route, vai trò và schema đầu vào |
+| Phiên bản đề và chấm điểm | `ExamVersions` và `Assessment`; API và CLI hết hạn gọi cùng dịch vụ |
+| Chỉ số tổng quan | `Reporting`; SQL đếm từ lượt đã lưu, giao diện chỉ trình bày |
+| Nhận diện | Giữ nguyên DESIGN.md và bộ token hiện có; không tạo một bảng màu riêng |
 
-API chuyển datetime sang ISO 8601 UTC với `Z`. Trình duyệt hiển thị giờ Việt Nam; trường giao bài được diễn giải GMT+7. Deadline lấy thời gian bắt đầu cộng thời lượng, chặn ở giờ đóng phòng nếu có. Việc chấm tự động xảy ra khi lượt hết hạn được truy cập/đọc tổng quan; chưa có tác vụ nền riêng.
+Python chạy migration ở bước cài đặt/nâng cấp, không chạy DDL khi mở website. Worker import/export là mốc M4; chưa có worker tự ghi vào bảng nghiệp vụ. PHP giữ quyết định về quyền sở hữu, credit, thời gian và chấm điểm. Node chỉ phục vụ kiểm thử/vendor, không phải runtime bắt buộc của website.
 
-## Các quyết định đã chốt
+## Quan hệ dữ liệu mới
 
-- Học sinh và giáo viên tự đăng ký theo vai trò. Không được tự tạo admin hoặc tự gán credit qua JSON. Phiên mới thay phiên trước qua `active_session_id` của SQL hiện có.
-- Phổ điểm lấy **tất cả lượt có `status=submitted`**, mỗi lượt một lần. Các khoảng là `[0,2)`, `[2,4)`, `[4,6)`, `[6,8)`, `[8,10]`; không tính lượt đang làm/khóa.
-- Số “Đã nộp” của lớp = thành viên hiện tại có ít nhất một lượt nộp cho đề / tổng thành viên hiện tại. Một học sinh nhiều lượt vẫn chỉ được tính một lần ở chỉ số tiến trình lớp.
-- Điểm có trọng số `questions.points`, quy về thang 10. Câu bỏ trống được 0; đề mới trong trình soạn hiện dùng trọng số 1/câu. Sau khi nộp, điểm và đáp án đúng được xem lại.
-- Lần đầu vào dùng sáng; lựa chọn sáng/tối/theo thiết bị, tăng cỡ chữ và giảm chuyển động lưu ở trình duyệt và áp dụng mọi route. Footer/copyright dùng chung.
+- `exams` giữ định danh đề và nguồn soạn thảo trong `questions`/`question_options`.
+- `exam_versions` lưu một snapshot JSON có phiên bản, tiêu đề, thời lượng, câu hỏi, phương án, trọng số và khóa đáp án. Hash kiểm tra tính toàn vẹn; cùng nội dung dùng lại phiên bản. API không có thao tác sửa snapshot đã xuất bản.
+- `exam_version_items` bảo vệ định danh câu hỏi/phương án bằng FK, kể cả trước khi có đáp án học sinh. Thay đổi nội dung nguồn không đổi snapshot; xóa định danh đã dùng bị chặn.
+- `class_exams` ghim một `version_id`, có mã `room_code` riêng. Đã bỏ unique `(class_id,exam_id)` để một đề có thể được giao lại. Lần giao cũ không tự chuyển sang phiên bản mới.
+- Lượt mới có `class_exam_id`, `version_id`, `attribution_status=linked`. FK ghép ngăn gán một lượt sang phiên bản không thuộc lần giao. Tiếp tục lượt được tìm theo học sinh + lần giao, không theo đề chung.
+- Không cung cấp API xóa cứng đề/lớp. FK mới chặn xóa lịch sử đang được tham chiếu; UI quản lý lưu trữ sẽ được thiết kế ở mốc sau.
 
-## Những giới hạn cần giữ rõ khi tích hợp
+## Chuyển đổi lịch sử v1
 
-Schema chưa có `exam_attempts.class_exam_id`, nên kết quả thống kê **theo đề**, không khẳng định gắn duy nhất một lần giao cho lớp. Một người ở nhiều lớp dùng cùng đề vẫn dùng lịch sử lượt của đề đó. Mã phòng cũng là mã đề; nhập mã chọn lần giao đầu tiên mà người dùng được phép truy cập. Với nhiều lịch giao khác nhau cho cùng đề, dùng liên kết phòng chờ từ sảnh để chọn chính xác lớp.
+Runner xác minh bảng, kiểu cột, khóa unique, quan hệ FK và mặc định credit của baseline trước khi tiếp nhận DB không có lịch sử migration. Không khẳng định bộ kiểm tra này nhận diện được mọi thay đổi cấu hình thủ công; các schema khác cần được review riêng.
 
-Schema chưa có snapshot câu hỏi/đáp án, revision, giới hạn số lượt, môn học riêng hoặc chính sách công bố. Giao diện không đưa ra các cấu hình này. Đề mới được xuất bản, sau đó giao cho lớp; chưa có sửa/xóa đề, trình duyệt ngân hàng câu hỏi, quản lý thành viên bị chờ/loại, import Word, giám sát chống gian lận, thanh toán hoặc khôi phục mật khẩu.
+Mọi cột và hàng nghiệp vụ gốc được giữ nguyên khi migration. Nội dung đề hiện tại được chụp làm phiên bản tại thời điểm nâng cấp. **Không có bằng chứng rằng đó chính là nội dung lúc một lượt cũ được làm**. Vì vậy, mọi lượt v1 đều giữ `class_exam_id=NULL`, có cờ `legacy_unattributed`, giữ điểm đã lưu và không hiện phần xem lại đáp án như lịch sử đã xác minh. Không tự gán lớp kể cả hiện chỉ có một lần giao.
 
-Lưu tạm dùng localStorage theo tài khoản/lượt. Cùng tab tuần tự hóa các batch; mất mạng giữ đáp án chờ đồng bộ. Nếu lưu cục bộ thất bại thì báo rõ. Chỉ dữ liệu đến máy chủ **trước deadline** được nhận. Chưa có xử lý xung đột nhiều tab/thiết bị hay hàng đợi offline đầy đủ của TSK-13; dùng một tab mỗi lượt. Không có mã hóa cache theo người dùng: với thiết bị dùng chung, cần quy trình xóa dữ liệu sau khi đã đồng bộ.
+Phòng v1 chỉ có một lần giao cho một đề giữ được mã đề cũ làm mã phòng. Nếu đề có nhiều lần giao, các phòng được cấp mã riêng; giáo viên cần chia sẻ lại mã. Không còn chọn tùy tiện lần giao đầu tiên khi nhập mã chung.
 
-Đây là bản tích hợp để duyệt bốn nhiệm vụ giao diện cùng API tối thiểu. Chưa chứng minh khả năng chịu tải lớn, chấm đồng thời hàng trăm lượt hoặc vận hành production. Nhóm backend cần thống nhất hợp đồng API TSK-03 và các tính năng ngoài phạm vi trước khi mở rộng. Figma không được sửa hoặc xác nhận đồng bộ trong nhánh mã này.
+Lượt v1 còn `in_progress` giữ nguyên trạng thái/đáp án/deadline trong migration; sau nâng cấp, chấm theo nội dung được chụp lúc nâng cấp và vẫn gắn cảnh báo lịch sử chưa xác minh. Do đó cần nâng cấp trong cửa sổ bảo trì, không triển khai giữa một kỳ thi đang diễn ra. Điểm `submitted` cũ không được tự chấm lại.
+
+## Hợp đồng và thống kê
+
+HTTP datetime dùng ISO UTC có `Z`; giao diện dùng giờ Việt Nam. Thời điểm kiểm tra quyền làm bài/deadline lấy từ DB UTC. `server_now` phục vụ hiển thị lấy từ đồng hồ PHP; cần đồng bộ thời gian host/DB khi triển khai. Browser clock không quyết định nhận đáp án.
+
+`score` là number hoặc null. ID/count là integer. Thành công/lỗi đều có `contract_version=0.2.0`. Runtime kiểm tra một tập con schema request được ghi rõ trong Contract.php; toàn bộ schema response được kiểm bằng JSON Schema trong integration tests. Đây không phải một bộ thực thi JSON Schema đầy đủ trong PHP.
+
+Phổ điểm tính tất cả lượt `submitted` có điểm, mỗi lượt một lần. Lượt nộp chưa có điểm được đếm và cảnh báo riêng, không biến null thành 0. Các khoảng `[0,2)`, `[2,4)`, `[4,6)`, `[6,8)`, `[8,10]`. Lịch sử chưa rõ lớp vẫn góp vào tổng/phổ điểm và có nhãn riêng. Tiến trình của một lần giao đếm thành viên hiện tại có ít nhất một lượt nộp **đúng lần giao đó**; không kéo lượt cũ hoặc lượt của lớp khác vào.
+
+Lượt thi dùng snapshot, không chạy một truy vấn phương án cho mỗi câu. Nguồn xuất bản lấy câu hỏi/phương án theo lô. Lưu đáp án dùng một upsert theo lô. Tổng quan không còn query số thứ tự cho từng dòng; dùng window function, yêu cầu MariaDB 10.2+ hoặc MySQL 8.0+. Kết quả hiện vẫn tải toàn bộ lịch sử cho DataTables; phân trang server và đo tải là M4, chưa khẳng định tối ưu cho dữ liệu lớn.
+
+## Phạm vi còn lại
+
+M3 chưa có revision, operation_id, IndexedDB hoặc giải quyết xung đột nhiều tab/thiết bị. Hàng đợi localStorage hiện có giữ nguyên phạm vi: cùng tab, theo tài khoản/lượt, lưu trạng thái thật, nhận đáp án trước deadline. M4 còn import/export và nhật ký; M5 còn kiểm chứng Windows, tải, phục hồi và Figma. Xem `ROADMAP.md` để không nhầm nền tảng đã triển khai với tính năng chưa xây dựng.

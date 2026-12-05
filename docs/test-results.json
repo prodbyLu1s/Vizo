@@ -1,8 +1,10 @@
 {
-  "baseCommit": "ff4c9f0e462df8166d240635e53d8048c93f5ccf",
+  "baseCommit": "553d6240c4b1fa9972dfe8e5f022ffea463564ed",
+  "contractVersion": "0.2.0",
+  "contractResponses": 63,
   "runtime": "PHP 8.4 / MariaDB 11.8",
-  "executedAt": "2026-12-05T08:04:38.194Z",
-  "passed": 23,
+  "executedAt": "2026-12-05T10:16:55.602Z",
+  "passed": 40,
   "checks": [
     "Unauthenticated overview rejected",
     "Public registration cannot create admins",
@@ -11,6 +13,7 @@
     "CSRF enforced for mutations",
     "Repository schema and seed resolve to the student lobby",
     "Draft exams do not become public rooms",
+    "Python backfill and PHP publishing share the same snapshot encoding",
     "Started exam never returns the answer key",
     "Resume reuses the attempt and charges a single credit",
     "A different student cannot read an attempt",
@@ -26,6 +29,22 @@
     "Class-name length matches the actual SQL column",
     "Teacher-created class, exam and assignment connect through a generated room code",
     "Teacher can inspect an attempt but cannot write student answers",
-    "active_session_id invalidates the previous login"
+    "Legacy scores stay visible without inventing classroom or historical answer keys",
+    "Republishing changed content creates one immutable version; identical content reuses it",
+    "Publishing uses the contract role and owner checks",
+    "Published question identifiers cannot be deleted before an answer exists",
+    "Live question, key, duration and title edits do not change a started attempt",
+    "Grading uses the pinned answer key and weight",
+    "The same exam may be assigned again with a distinct room and version",
+    "Old assignment metadata remains pinned",
+    "Composite foreign keys prevent retargeting used assignments or mixing versions",
+    "New assignment creates a separate attempt rather than resuming another assignment",
+    "New version uses its own key",
+    "Assignment completion and shared histogram agree without mixing classrooms",
+    "Invalid calendar dates are rejected",
+    "The OpenAPI request contract rejects unknown fields and non-object bodies",
+    "Scheduled expiry calls the shared grading service without a browser request",
+    "active_session_id invalidates the previous login",
+    "Every recorded HTTP response matches the OpenAPI contract"
   ]
 }

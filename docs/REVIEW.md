@@ -1,25 +1,32 @@
-# Kết quả kiểm tra bản TSK-04–07
+# Kiểm tra Draft 0.2 — M1/M2
 
-Ngày kiểm tra: 05/12/2026. Nền tảng thực thi: PHP 8.4.28, MariaDB 11.8.9; mã hướng tới PHP 8.2+ với PDO. Schema và seed được Python nạp vào cơ sở dữ liệu thử riêng. Không chạy bộ khởi tạo trên DB của người dùng.
+Bản mở rộng dựa trên commit 553d6240c4b1fa9972dfe8e5f022ffea463564ed của PR #6. Kết quả thực thi mới nhất nằm trong test-results.json; không lấy số kiểm tra của bản TSK-04–07 cũ làm kết quả của bản này.
 
-## Kiểm tra tự động
+## Phạm vi đã kiểm tra tự động
 
-- **23 kiểm tra API đạt**: đăng ký giáo viên với 20 credit mặc định, cấm tạo admin, CSRF, phân quyền học sinh/giáo viên/chủ đề, phòng chờ theo schema thật, ẩn khóa đáp án khi đang thi, tiếp tục chỉ trừ một credit, kiểm tra phương án thuộc câu hỏi, upsert duy nhất, chấm trọng số thang 10, nộp lại cùng kết quả, khóa sửa sau nộp, chặn đáp án sau hạn, tổng quan từ dữ liệu đã lưu, PDO xử lý dấu SQL như dữ liệu, giới hạn tên lớp, lớp/đề/giao bài/mã phòng liên kết, giáo viên không ghi đáp án thay học sinh, và vô hiệu phiên đăng nhập trước. Danh sách và thời gian thực thi: `test-results.json`.
-- **5 kiểm tra hàng đợi đáp án đạt**: phục hồi đúng tài khoản/lượt, thay đổi trong khi một batch đang gửi, thử lại sau lỗi mạng, thông báo khi thiết bị không lưu được, và từ chối đáp án đến muộn.
-- Toàn bộ file PHP ứng dụng qua `php -l`; JavaScript ứng dụng và hàng đợi qua `node --check`. `git diff --check` được dùng khi chuẩn bị commit.
+- API: định tuyến/quyền từ contract, đăng nhập/đăng ký, CSRF, phân quyền, dữ liệu seed, mã phòng, một credit cho cùng lượt, đáp án, deadline và phiên đăng nhập.
+- M1/M2: encoding snapshot chung Python/PHP; giữ điểm legacy, không đoán lớp; xuất bản nội dung thay đổi thành version mới; xuất bản lại cùng nội dung dùng lại version; thay nguồn không đổi lượt cũ; chấm khóa đáp án/trọng số đã ghim; giao lại đề với phòng/lượt riêng; FK chặn xóa định danh và đổi version của lần giao đã dùng; thống kê theo đúng lần giao.
+- Mọi response HTTP được ghi trong lượt API test đều được đối chiếu OpenAPI/JSON Schema, không chỉ kiểm cú pháp file đặc tả. Transcript chỉ truyền qua stdin và không lưu vào repository vì có thể chứa CSRF.
+- Migration: cài rỗng, seed tường minh, tiếp nhận v1, giữ nguyên mọi cột/hàng gốc, chạy lại không đổi dữ liệu, nhiều lần giao không đoán nguồn, từ chối schema lạ, seed không ghi đè, reset production bị chặn, checksum drift, DDL lỗi bị ghi failed/chặn replay, FK bảo vệ dữ liệu; status không tạo DB hoặc tiếp nhận baseline ngầm.
+- Tác vụ hết hạn được gọi qua CLI và cùng dịch vụ chấm điểm với API; không cần truy cập lượt từ trình duyệt.
+- Hàng đợi localStorage cũ vẫn có 5 kiểm tra đã đạt trong phạm vi cùng tab; không suy ra rằng M3 đa tab đã hoàn thành.
 
-## Kiểm tra trình duyệt
+**Kết quả:** 40 kiểm tra API, 63 response thực tế khớp OpenAPI, 13 kiểm tra migration và 5 kiểm tra hàng đợi cùng tab đều đạt.
 
-Website thật đã chạy từ PHP/PDO với dữ liệu seed trong DB cô lập. Kiểm tra trang chọn vai trò, đăng ký có cả hai vai trò, sảnh học sinh, phòng chờ, bắt đầu thi, chọn đáp án, tải lại vẫn giữ đáp án, xác nhận nộp và xem kết quả 2/10 từ một đáp án đúng trong 5 câu. Dashboard sau đó hiển thị hai lượt đã nộp trong hai khoảng điểm; bảng DataTables có dữ liệu, lọc/tìm kiếm, phân trang và nhãn tiếng Việt. Chế độ tối chuyển tiếp giữa các route.
+Runtime tại môi trường phát triển: PHP 8.4/MariaDB 11.8. Cấu hình CI bổ sung PHP 8.2 với MariaDB 10.4/MySQL 8.0; chỉ trạng thái run thực tế trong GitHub mới xác nhận kết quả của matrix này. Chưa xác nhận XAMPP Windows, tải lớn hoặc production.
 
-Ảnh đánh giá gồm home, màn hình thi desktop và 390px, dashboard sáng/tối và dashboard 390px. Điện thoại được kiểm tra trong iframe 390px thực, bên trong viewport trình duyệt rộng hơn. Đã sửa tràn tên phương án dài và xác nhận ảnh sau sửa. Giới hạn nhập mã phòng được tăng lên 20 để phù hợp schema và mã máy chủ sinh dài 13 ký tự.
+## Phạm vi giao diện
 
-Đánh giá độc lập trả **disposition: ship** cho hợp đồng mở rộng giao diện và các ảnh được cung cấp. Nó không phải chứng nhận toàn bộ sản phẩm: màn hình đăng ký, phòng chờ, DataTables và overlay được đọc mã trong lượt đánh giá độc lập; luồng hoạt động của chúng được người triển khai kiểm tra qua trình duyệt. Không có approved comp/QUALITY BAR card riêng trong phạm vi mở rộng đã chỉ định. Đánh giá dùng hợp đồng thay thế vì môi trường không có bộ chọn reviewer đóng gói. Bộ phát hiện thiết kế tự động không chạy được do bootstrap bị từ chối; không có kết quả detector được khẳng định.
+Giữ palette, font, layout và họa tiết đã được duyệt. Các thay đổi giao diện chỉ phục vụ dữ liệu: version trong phòng chờ/lượt thi; tiến trình và đường dẫn kết quả theo lần giao; số liệu phổ điểm từ PHP; nhãn/cảnh báo lịch sử chưa xác minh và ẩn review không có bằng chứng. Kiểm tra trình duyệt với PHP/PDO thật: sảnh học sinh không đếm lượt legacy vào lần giao; phòng chờ/lượt mới hiển thị phiên bản; chọn một đáp án, đồng bộ và nộp được 2/10; kết quả lịch sử giữ 8/10, có cảnh báo và không dựng lại đáp án; dashboard đếm 1/2 thành viên cho lần giao, phổ điểm tính cả 5 lượt đã nộp và ghi rõ 4 lượt legacy; liên kết kết quả của lần giao chỉ trả một lượt đúng nguồn. Đã xem desktop sáng/tối và iframe 390px; ảnh mobile là vùng kiểm thử 390px nằm bên trái canvas rộng, không phải ảnh thiết bị thật. Một câu mô tả cách chấm trong kết quả legacy đã được sửa sau kiểm tra để không khẳng định lại lịch sử chưa xác minh.
 
-Tài liệu thiết kế đã đối chiếu lại palette, typography, bố cục, trạng thái lưu và quy tắc xuống dòng với mã. Giữ hệ thống hình ảnh Vizo đã được duyệt, không thay nhận diện và không xác nhận đồng bộ Figma trong nhánh này.
+![Dashboard với tiến trình theo lần giao và phổ điểm chung](review/m1m2-dashboard.jpg)
 
-## Chưa được kiểm chứng
+Ảnh chụp từ bản PHP/PDO cục bộ với dữ liệu seed minh họa, không phải dữ liệu học sinh thật. Ảnh là viewport desktop, không khẳng định đã chụp toàn trang.
 
-Chưa chạy trực tiếp Apache/XAMPP Windows, reverse proxy production, email/khôi phục mật khẩu, kiểm thử tải lớn hoặc xung đột nhiều tab/thiết bị. TSK-13/15 và các nhiệm vụ khác không được đánh dấu hoàn thành bởi bản này. Xem `INTEGRATION.md` trước khi mở rộng dữ liệu hoặc triển khai thật.
+Đánh giá giao diện độc lập trả `ship` trong phạm vi bốn ảnh cung cấp và mã nguồn được lấy mẫu. Bản chụp cho thấy bố cục sáng/tối, nội dung trong khung 390px và giới hạn lịch sử; không suy ra mọi route/trạng thái đều đã được chụp. Vai trò rà soát được chạy trong ngữ cảnh riêng theo hợp đồng đánh giá do môi trường không có bộ chọn agent chuyên biệt. Bộ phát hiện thiết kế tự động không chạy vì bootstrap đã bị cơ chế phê duyệt tự động từ chối; đánh giá này dựa trên ảnh và mã nguồn.
 
-Bản HTML duyệt riêng cho phép đổi 9 màn hình, sáng/tối và độ rộng mobile. Nó chỉ hiển thị dữ liệu kiểm thử đã chụp, không gửi biểu mẫu hoặc kết nối DB; ứng dụng PHP trong mã nguồn mới thực hiện lưu dữ liệu thật.
+Đối chiếu tài liệu thiết kế sau cùng không phát hiện sai lệch cần sửa trong phần mở rộng này. DESIGN.md và .impeccable/design.json được giữ nguyên; màu, font, quy tắc theme/focus và cách báo lưu bài tiếp tục theo hệ thống đã duyệt.
+
+## Giới hạn còn lại
+
+M3 chưa có IndexedDB/revision/idempotency/xử lý xung đột. M4 chưa có import/export, audit log hoặc server-side pagination. M5 chưa xác nhận Figma/tải/Windows/backup vận hành. Trình sửa nguồn đề trên UI và API quản lý lưu trữ chưa được bổ sung. Xem ROADMAP.md thay vì coi dữ liệu nền đã đủ là toàn bộ tính năng đã hoàn thành.
