@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T08:08:56Z",
+  "title": "Design System: Vizo",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Cool Page"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Content Surface"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Cool Tone"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Supporting Ink"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Cool Border"
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Green Control"
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Green Control"
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Blue Accent"
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Error Red"
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Warning Brown"
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Keyboard Focus Blue"
+      },
+      "success-bg": {
+        "role": "primary",
+        "displayName": "Soft Green Success"
+      },
+      "warning-bg": {
+        "role": "tertiary",
+        "displayName": "Soft Warning"
+      },
+      "page-dark": {
+        "role": "neutral",
+        "displayName": "Cool Page · Dark"
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Content Surface · Dark"
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised Cool Tone · Dark"
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "Ink · Dark"
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Supporting Ink · Dark"
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Cool Border · Dark"
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Green Control · Dark"
+      },
+      "on-primary-dark": {
+        "role": "primary",
+        "displayName": "On Green Control · Dark"
+      },
+      "accent-dark": {
+        "role": "secondary",
+        "displayName": "Blue Accent · Dark"
+      },
+      "danger-dark": {
+        "role": "tertiary",
+        "displayName": "Error Red · Dark"
+      },
+      "warning-dark": {
+        "role": "tertiary",
+        "displayName": "Warning Brown · Dark"
+      },
+      "focus-dark": {
+        "role": "secondary",
+        "displayName": "Keyboard Focus Blue · Dark"
+      },
+      "success-bg-dark": {
+        "role": "primary",
+        "displayName": "Soft Green Success · Dark"
+      },
+      "warning-bg-dark": {
+        "role": "tertiary",
+        "displayName": "Soft Warning · Dark"
+      },
+      "identity-green": {
+        "role": "primary",
+        "displayName": "Identity Green",
+        "purpose": "Existing fixed identity treatment; retain only in the implemented brand/illustration regions."
+      },
+      "identity-on-green": {
+        "role": "primary",
+        "displayName": "Identity On Green",
+        "purpose": "Existing fixed identity treatment; retain only in the implemented brand/illustration regions."
+      },
+      "identity-blue": {
+        "role": "secondary",
+        "displayName": "Identity Blue",
+        "purpose": "Existing fixed identity treatment; retain only in the implemented brand/illustration regions."
+      },
+      "identity-on-blue": {
+        "role": "secondary",
+        "displayName": "Identity On Blue",
+        "purpose": "Existing fixed identity treatment; retain only in the implemented brand/illustration regions."
+      },
+      "identity-blue-muted": {
+        "role": "secondary",
+        "displayName": "Identity Blue Muted",
+        "purpose": "Existing fixed identity treatment; retain only in the implemented brand/illustration regions."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Page Title",
+        "purpose": "Playfair default page titles."
+      },
+      "home-heading": {
+        "displayName": "Home Introduction",
+        "purpose": "Final home-title cascade; narrower variants are documented in DESIGN.md."
+      },
+      "headline": {
+        "displayName": "Section Heading",
+        "purpose": "Inter h2 hierarchy."
+      },
+      "title": {
+        "displayName": "Compact Title",
+        "purpose": "Inter h3 hierarchy."
+      },
+      "exam-title": {
+        "displayName": "Exam Heading",
+        "purpose": "Compact operational Inter h1 override."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "Question legend with readable long-line leading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Inter regular; paragraphs are limited to 72ch."
+      },
+      "button": {
+        "displayName": "Action Label",
+        "purpose": "Semibold action labels."
+      },
+      "navigation": {
+        "displayName": "Route Navigation",
+        "purpose": "Semibold route links inheriting body leading."
+      },
+      "label": {
+        "displayName": "Field Label",
+        "purpose": "Named form labels."
+      },
+      "field": {
+        "displayName": "Field Value",
+        "purpose": "Regular input text within named fields."
+      },
+      "small": {
+        "displayName": "Supporting Copy",
+        "purpose": "Small supporting text."
+      },
+      "badge": {
+        "displayName": "State Label",
+        "purpose": "Compact semibold state badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-light",
+        "value": "0 18px 50px #0f233033",
+        "purpose": "Existing dialog and toast elevation in Light; --shadow."
+      },
+      {
+        "name": "overlay-dark",
+        "value": "0 18px 50px #0006",
+        "purpose": "Existing dialog and toast elevation in Dark; --shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "background-color 180ms ease-out,border-color 180ms ease-out",
+        "purpose": "Existing button state transition."
+      },
+      {
+        "name": "save-status-state",
+        "value": "background-color 180ms ease-out",
+        "purpose": "Existing save-status transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1050px"
+      },
+      {
+        "name": "stacked",
+        "value": "800px"
+      },
+      {
+        "name": "narrow",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Green primary action, using the shared theme variables.",
+      "html": "<button type=\"button\" class=\"ds-button ds-primary\">Nộp bài</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 19px;border-radius:9px;border:1px solid var(--border,#cbd9e1);background:var(--surface,#fff);color:var(--text,#233142);font:600 .9rem/1.4 Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 180ms ease-out,border-color 180ms ease-out}.ds-button:hover{background:var(--raised,#eaf1f5);color:var(--text,#233142);border-color:var(--muted,#4c6574)}.ds-button:disabled{opacity:.55;cursor:not-allowed}.ds-button:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}.ds-button.ds-primary{background:var(--primary,#245547);color:var(--on-primary,#f3f8f6);border-color:var(--primary,#245547)}.ds-primary:hover{filter:brightness(.94)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered secondary action with the implemented raised hover fill.",
+      "html": "<button type=\"button\" class=\"ds-button\">Câu tiếp theo</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 19px;border-radius:9px;border:1px solid var(--border,#cbd9e1);background:var(--surface,#fff);color:var(--text,#233142);font:600 .9rem/1.4 Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 180ms ease-out,border-color 180ms ease-out}.ds-button:hover{background:var(--raised,#eaf1f5);color:var(--text,#233142);border-color:var(--muted,#4c6574)}.ds-button:disabled{opacity:.55;cursor:not-allowed}.ds-button:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Existing surface action with danger text and border.",
+      "html": "<button type=\"button\" class=\"ds-button ds-danger\">Xóa câu hỏi</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 19px;border-radius:9px;border:1px solid var(--border,#cbd9e1);background:var(--surface,#fff);color:var(--text,#233142);font:600 .9rem/1.4 Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 180ms ease-out,border-color 180ms ease-out}.ds-button:hover{background:var(--raised,#eaf1f5);color:var(--text,#233142);border-color:var(--muted,#4c6574)}.ds-button:disabled{opacity:.55;cursor:not-allowed}.ds-button:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}.ds-button.ds-danger{color:var(--danger,#a52b3b);border-color:var(--danger,#a52b3b)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Named field with the existing field rhythm and global focus treatment.",
+      "html": "<label class=\"ds-field\">Tên lớp học<input type=\"text\" value=\"Toán 8A\" /></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;color:var(--text,#233142);font:600 .88rem/1.6 Inter,system-ui,sans-serif}.ds-field input{box-sizing:border-box;width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--border,#cbd9e1);border-radius:8px;background:var(--surface,#fff);color:var(--text,#233142);font:400 .88rem/1.6 Inter,system-ui,sans-serif;caret-color:var(--accent,#285f78)}.ds-field input:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Route Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Shared route links with an accent underline on the current page.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Điều hướng\"><a href=\"#\" aria-current=\"page\">Tổng quan</a><a href=\"#\">Lớp học</a></nav>",
+      "css": ".ds-nav{display:flex;gap:28px;min-height:50px;background:var(--surface,#fff)}.ds-nav a{display:flex;align-items:center;color:var(--muted,#4c6574);text-decoration:none;font:600 .9rem/1.6 Inter,system-ui,sans-serif;border-bottom:2px solid transparent}.ds-nav a[aria-current=page]{color:var(--accent,#285f78);border-color:var(--accent,#285f78)}.ds-nav a:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "State Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Compact state labels in neutral, success and warning variants; no invented interaction.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\">Chưa nộp</span><span class=\"ds-badge ds-success\">Đang mở</span><span class=\"ds-badge ds-warning\">Chờ công bố</span></div>",
+      "css": ".ds-badges{display:flex;gap:8px;flex-wrap:wrap}.ds-badge{display:inline-flex;padding:4px 9px;background:var(--raised,#eaf1f5);color:var(--muted,#4c6574);border-radius:5px;font:600 .75rem/1.6 Inter,system-ui,sans-serif;white-space:nowrap}.ds-success{background:var(--success-bg,#e2f1e9);color:var(--primary,#245547)}.ds-warning{background:var(--warning-bg,#f7ecdc);color:var(--warning,#8c4d18)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Content Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Bordered surface for a content region, flat at rest.",
+      "html": "<section class=\"ds-panel\"><h2>Tiến trình làm bài</h2><p>Đã trả lời 1/6 câu</p></section>",
+      "css": ".ds-panel{background:var(--surface,#fff);color:var(--text,#233142);border:1px solid var(--border,#cbd9e1);border-radius:14px;padding:28px;font:400 1rem/1.6 Inter,system-ui,sans-serif}.ds-panel h2{font-size:1.25rem;font-weight:700;line-height:1.4;margin:0 0 18px}.ds-panel p{max-width:72ch;margin-top:0;color:var(--muted,#4c6574)}@media(max-width:480px){.ds-panel{padding:22px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Answer Options",
+      "kind": "custom",
+      "refersTo": "answer-option",
+      "description": "Real radios in full-width answer labels; selection uses success fill and green border. Shrinkable text wraps long identifiers inside narrow labels.",
+      "html": "<fieldset class=\"ds-answers\"><legend>Số thập phân 0,75 bằng bao nhiêu phần trăm?</legend><label class=\"ds-answer\"><input type=\"radio\" name=\"ds-answer\" checked /><b aria-hidden=\"true\">A</b><span>75%</span></label><label class=\"ds-answer\"><input type=\"radio\" name=\"ds-answer\" /><b aria-hidden=\"true\">B</b><span>7,5%</span></label></fieldset>",
+      "css": ".ds-answers{border:0;margin:0;padding:0;color:var(--text,#233142);font:400 1rem/1.6 Inter,system-ui,sans-serif}.ds-answers legend{overflow-wrap:anywhere;font-size:1.2rem;font-weight:600;line-height:1.6;margin-bottom:28px}.ds-answer{min-width:0;display:flex;align-items:flex-start;gap:13px;border:1px solid var(--border,#cbd9e1);border-radius:9px;padding:17px 18px;margin-bottom:13px;cursor:pointer}.ds-answer:hover{background:var(--raised,#eaf1f5)}.ds-answer:has(input:checked){border-color:var(--primary,#245547);background:var(--success-bg,#e2f1e9)}.ds-answer input{width:20px;height:20px;margin-top:3px;flex-shrink:0;accent-color:var(--primary,#245547)}.ds-answer input:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}.ds-answer b{min-width:20px;font-weight:600;flex-shrink:0}.ds-answer span{min-width:0;overflow-wrap:anywhere}@media(max-width:480px){.ds-answer{padding:16px 12px;font-size:.9rem}.ds-answers legend{font-size:1.05rem}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Save Status",
+      "kind": "custom",
+      "refersTo": "save-status",
+      "description": "Text feedback demonstrates confirmed server save and the actual cache-failure warning; the static snippets do not perform saving. Runtime retry is offered for errors. The retained conflict selector is unused styling, not implemented conflict recovery.",
+      "html": "<div class=\"ds-save\" role=\"status\"><strong>Đã lưu trên máy chủ</strong></div><div class=\"ds-save\" data-state=\"offline\" role=\"status\"><strong>Mất mạng · Chưa lưu được trên thiết bị</strong><p>Bạn vẫn có thể làm bài. Vizo sẽ thử đồng bộ khi có mạng.</p><p class=\"ds-error\">Không thể lưu tạm trên thiết bị này. Giữ trang mở và kết nối mạng để tránh mất đáp án.</p></div>",
+      "css": ".ds-save{padding:13px 16px;border-radius:8px;background:var(--success-bg,#e2f1e9);color:var(--primary,#245547);font:400 .8rem/1.6 Inter,system-ui,sans-serif;margin-bottom:16px;transition:background-color 180ms ease-out}.ds-save strong{font-weight:700}.ds-save[data-state=offline],.ds-save[data-state=conflict],.ds-save[data-state=error]{background:var(--warning-bg,#f7ecdc);color:var(--warning,#8c4d18)}.ds-save[data-state=error],.ds-save .ds-error{color:var(--danger,#a52b3b)}.ds-save p{margin:4px 0 0;font-size:.75rem}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    },
+    {
+      "name": "Question Navigator",
+      "kind": "nav",
+      "refersTo": "question-nav",
+      "description": "Answered and current states remain distinct, with the shared keyboard focus.",
+      "html": "<nav class=\"ds-question-nav\" aria-label=\"Chọn câu hỏi\"><button class=\"ds-answered\" aria-current=\"true\" aria-label=\"Câu 1, đã trả lời\">1</button><button aria-label=\"Câu 2, chưa trả lời\">2</button><button aria-label=\"Câu 3, chưa trả lời\">3</button><button aria-label=\"Câu 4, chưa trả lời\">4</button><button aria-label=\"Câu 5, chưa trả lời\">5</button><button aria-label=\"Câu 6, chưa trả lời\">6</button></nav>",
+      "css": ".ds-question-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.ds-question-nav button{min-height:40px;border:1px solid var(--border,#cbd9e1);border-radius:7px;background:var(--surface,#fff);color:var(--muted,#4c6574);font:600 1rem/1.6 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-question-nav button.ds-answered{background:var(--success-bg,#e2f1e9);color:var(--primary,#245547);border-color:var(--primary,#245547)}.ds-question-nav button[aria-current=true]{outline:2px solid var(--accent,#285f78);outline-offset:2px}.ds-question-nav button:focus-visible{outline:3px solid var(--focus,#286f96)!important;outline-offset:3px!important}@media(max-width:800px){.ds-question-nav{grid-template-columns:repeat(8,minmax(0,1fr))}}@media(max-width:480px){.ds-question-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}:host-context(html[data-reduced=true]) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+    }
+  ],
+  "narrative": {
+    "overview": "Vizo uses the approved cool surfaces, green controls, blue accents, Inter interface text and Playfair Display page titles. This document records the implemented system; it does not establish a new metaphor or replace the existing identity. The supplied blue monochrome Đông Sơn drum artwork remains the identity image on the home introduction and student entry surface.\n\nInterfaces are readable and restrained, with a compact shared header, clear title hierarchy, bordered content regions and enough separation for the current question, timer and storage status to be found quickly. Light is the first-visit default. Saved light, dark or system preferences apply across routes, together with the larger-text and reduced-motion options. Every route includes the shared footer and copyright.",
+    "keyCharacteristics": [
+      "Cool page, surface and raised tones with green primary actions and blue navigation accents.",
+      "Playfair Display for page titles; Inter for controls, questions, data and operational headings.",
+      "Soft rectangular controls, bordered panels and explicit text for progress and save states.",
+      "Shared theme, accessibility preferences, header and footer across student and teacher work."
+    ],
+    "rules": [
+      {
+        "name": "The Shared Theme Rule",
+        "body": "Use the existing semantic CSS properties for interface colors so the saved light/dark/system preference reaches every route. Retain the fixed identity colors only where the source already uses them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Operational Type Rule",
+        "body": "Preserve the Playfair page-title and Inter interface relationship; keep exam titles, question text, timers and table content in Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Border at Rest Rule",
+        "body": "Keep normal content panels defined by their cool border; use the existing shadow only for overlay and transient feedback roles.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Truthful Status Rule",
+        "body": "A server-save message requires server confirmation. Offline with an available local cache may say “Mất mạng · Đã lưu tạm”; when `cached=false`, show “Mất mạng · Chưa lưu được trên thiết bị” and retain the recovery warning. Do not style an unconfirmed save as a completed server save.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** use the existing semantic theme properties and shared preference behavior across every route.",
+      "**Do** preserve Inter interface text, Playfair Display page titles and the Inter exam-heading exception.",
+      "**Do** preserve the supplied blue monochrome drum artwork and its implemented clipping and opacity.",
+      "**Do** keep time, answered count and truthful save status readable before the mobile question, with the complete navigator below it.",
+      "**Do** retain visible keyboard focus, text state labels, larger text, reduced motion and chart data alternatives.",
+      "**Do** include the shared footer and copyright on every route."
+    ],
+    "donts": [
+      "**Don't** replace the Vizo visual identity or recolor the supplied drum artwork in gold.",
+      "**Don't** create extra palette ramps, fonts, radius families or decorative motion as part of extending these documented surfaces.",
+      "**Don't** place overlay shadows on ordinary content panels.",
+      "**Don't** describe a local cache failure as a successful local save or a pending answer as server-confirmed."
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "baseCommit": "ff4c9f0e462df8166d240635e53d8048c93f5ccf",
+  "runtime": "PHP 8.4 / MariaDB 11.8",
+  "executedAt": "2026-12-05T08:04:38.194Z",
+  "passed": 23,
+  "checks": [
+    "Unauthenticated overview rejected",
+    "Public registration cannot create admins",
+    "Teacher can self-register with the schema default of 20 credits",
+    "Student cannot create teacher classes",
+    "CSRF enforced for mutations",
+    "Repository schema and seed resolve to the student lobby",
+    "Draft exams do not become public rooms",
+    "Started exam never returns the answer key",
+    "Resume reuses the attempt and charges a single credit",
+    "A different student cannot read an attempt",
+    "A different teacher cannot read another teacher attempt",
+    "Options are checked against their question and exam",
+    "Answer upserts use the existing unique key without duplicate rows",
+    "Server grades weighted answers once on a scale of 10",
+    "Submitted attempts are read-only",
+    "Server deadline rejects late offline answers and finalizes the attempt",
+    "Teacher dashboard uses all submitted persisted attempts",
+    "PDO treats SQL punctuation as class-name data",
+    "Question creation uses the actual repository columns",
+    "Class-name length matches the actual SQL column",
+    "Teacher-created class, exam and assignment connect through a generated room code",
+    "Teacher can inspect an attempt but cannot write student answers",
+    "active_session_id invalidates the previous login"
+  ]
+}

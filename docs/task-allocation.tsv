@@ -1,0 +1,23 @@
+
+	TỔNG CÔNG VIỆC		TIẾN ĐỘ DỰ ÁN		DEV 1 (FRONT-END)		DEV 2 (BACK-END)
+	16		25,0%		8		8
+	Hoàn thành: 4 / 16		Đang làm: 1 | Chưa xong: 12		Đã xong: 1 / 8		Đã xong: 3 / 8
+
+
+	Mã việc	Phân loại	Tên công việc	Người phụ trách	Độ ưu tiên	Trạng thái	Hạn hoàn thành	Tech Stack / Công nghệ
+	TSK-01	Tech Stack	Khởi tạo Git Repository & quy chuẩn thư mục MVC	Dev 1 (Front-end)	Cao	Hoàn thành	2026-12-17	GitHub, Git Flow
+	TSK-02	Tech Stack	Chuẩn hóa môi trường XAMPP, VirtualHost & Python venv	Dev 2 (Back-end)	Cao	Hoàn thành	2026-12-17	XAMPP, PHP 8.x, Python 3.12
+	TSK-03	Tech Stack	Thống nhất cấu trúc JSON API giữa JS, PHP và Python	Dev 2 (Back-end)	Cao	Đang thực hiện	2026-12-17	Postman, JSON Schema
+	TSK-04	Front-end	Khởi tạo khung HTML5, cấu hình Bootstrap	Dev 1 (Front-end)	Cao	Chưa bắt đầu		HTML5, CSS3, Bootstrap 5
+	TSK-05	Front-end	Xây dựng giao diện Phòng thi 2 cột & Bảng câu hỏi	Dev 1 (Front-end)	Cao	Chưa bắt đầu		CSS Grid/Flexbox, SweetAlert2
+	TSK-06	Front-end	Thiết kế giao diện Đăng nhập, Đăng ký & Phòng chờ	Dev 1 (Front-end)	Cao	Chưa bắt đầu		HTML Form, Vanilla JS
+	TSK-07	Front-end	Xây dựng Dashboard Giáo viên & Biểu đồ phổ điểm	Dev 1 (Front-end)	Cao	Chưa bắt đầu		Chart.js, DataTables
+	TSK-08	Back-end	Xây dựng lõi PHP MVC & Kết nối CSDL chống SQL Injection	Dev 2 (Back-end)	Cao	Chưa bắt đầu		PHP OOP, PDO
+	TSK-09	Back-end	Thiết kế Schema CSDL & thực hiện Migration ban đầu	Dev 2 (Back-end)	Cao	Hoàn thành	2026-12-17	PostgreSQL, Prisma ORM
+	TSK-10	Back-end	Xử lý Session Auth, mã hóa mật khẩu & Chống đăng nhập trùng	Dev 2 (Back-end)	Cao	Chưa bắt đầu		JWT, Bcrypt, Passport.js
+	TSK-11	Back-end	Xây dựng API trộn đề ngẫu nhiên & Bộ đếm giờ phía Server	Dev 2 (Back-end)	Cao	Chưa bắt đầu		PHP REST API, MySQL Transaction
+	TSK-12	Tech Stack	Viết script tự động nạp CSDL mẫu & cài đặt thư viện	Dev 2 (Back-end)	Trung bình	Hoàn thành	2026-12-16	SQL Script, pip requirements
+	TSK-13	Front-end	Lập trình cơ chế Auto-save đáp án ngầm & Lưu tạm	Dev 1 (Front-end)	Trung bình	Chưa bắt đầu		Fetch API (AJAX), LocalStorage
+	TSK-14	Back-end	Viết Worker tự động tách đề Word/PDF & Xuất báo cáo	Dev 2 (Back-end)	Trung bình	Chưa bắt đầu		Python, python-docx, Pandas
+	TSK-15	Front-end	Thiết kế web	Dev 1 (Front-end)	Cao	Đang review	2026-12-17	Figma
+	TSK-16	Front-end	Tích hợp Anti-cheat: Bắt lỗi chuyển tab, khóa phím tắt	Dev 1 (Front-end)	Thấp	Chưa bắt đầu		JS Visibility API, Fullscreen
