@@ -4,3 +4,12 @@ __pycache__/
 *.pyc
 storage/uploads/*
 storage/exports/*
+node_modules/
+storage/sessions/
+storage/cache/
+storage/test-*/
+.preview/
+.impeccable/review/
+public/qa-*
+
+storage/*
